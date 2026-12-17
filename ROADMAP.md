@@ -25,9 +25,9 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] Test that walks every fixture (expected JSON comes from an independent generator)
 
 ## Interfaces
-- [ ] CLI: `nfe-extract invoice.xml`
-- [ ] HTTP endpoint (`POST /extract`)
-- [ ] Dockerfile
+- [x] CLI: `nfe-extract invoice.xml`
+- [x] HTTP endpoint (`POST /extract`)
+- [x] Dockerfile
 
 ## Next steps
 - [ ] LLM extraction interface for scanned PDFs (Zod validation + retry, fake provider in CI)

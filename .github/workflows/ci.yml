@@ -22,3 +22,25 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: CLI smoke test
+        run: |
+          node dist/bin.js fixtures/01-sale-internal-normal-regime.xml > /dev/null
+          if node dist/bin.js fixtures/19-cfop-does-not-match-operation.xml > /dev/null; then
+            echo "expected exit code 1 for an invalid fixture" && exit 1
+          fi
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t nfe-extractor:ci .
+      - name: Smoke test the HTTP endpoint
+        run: |
+          docker run -d --name nfe -p 3000:3000 nfe-extractor:ci
+          for i in $(seq 1 20); do curl -sf http://localhost:3000/health && break; sleep 1; done
+          curl -sf -X POST -H 'content-type: application/xml' \
+            --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
+            | grep -q '"valid":true'
+          docker rm -f nfe
