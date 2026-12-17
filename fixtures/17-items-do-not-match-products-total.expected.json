@@ -1,0 +1,170 @@
+{
+  "fictitious": true,
+  "summary": "INVALID: declared product total is 10.00 above the sum of the items",
+  "validation": {
+    "valid": false,
+    "failedRules": [
+      "items-sum"
+    ]
+  },
+  "invoice": {
+    "accessKey": "42261111222333000181550010000010101100373708",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "1010",
+    "numericCode": "10037370",
+    "issuedAt": "2026-11-25T11:11:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de mercadoria",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "11222333000181",
+      "name": "Ficticia Pecas Industriais Ltda",
+      "tradeName": "Ficticia Pecas",
+      "stateRegistration": "000000001",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Rua das Amostras",
+        "number": "100",
+        "district": "Centro",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89201000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "44555666000181"
+      },
+      "name": "Exemplo Distribuidora Ficticia S.A.",
+      "stateRegistration": "000000011",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Avenida do Teste",
+        "number": "2000",
+        "district": "Distrito Industrial",
+        "cityCode": "4205407",
+        "city": "Florianopolis",
+        "uf": "SC",
+        "zipCode": "88000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-001",
+        "description": "Filtro de ar ficticio",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 10,
+        "unitPrice": 25,
+        "grossValue": 250,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 250,
+            "rate": 17,
+            "amount": 42.5
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 250,
+            "rate": 1.65,
+            "amount": 4.13
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 250,
+            "rate": 7.6,
+            "amount": 19
+          }
+        }
+      },
+      {
+        "number": 2,
+        "code": "FIC-003",
+        "description": "Oleo lubrificante exemplo 1L",
+        "ncm": "27101932",
+        "cfop": "5102",
+        "unit": "L",
+        "quantity": 24,
+        "unitPrice": 31.9,
+        "grossValue": 765.6,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 765.6,
+            "rate": 17,
+            "amount": 130.15
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 765.6,
+            "rate": 1.65,
+            "amount": 12.63
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 765.6,
+            "rate": 7.6,
+            "amount": 58.19
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 1015.6,
+      "icms": 172.65,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 1025.6,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 16.76,
+      "cofins": 77.19,
+      "otherCosts": 0,
+      "invoice": 1025.6
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000001010",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-25T11:11:42-03:00"
+    }
+  }
+}

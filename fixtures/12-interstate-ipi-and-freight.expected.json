@@ -1,0 +1,167 @@
+{
+  "fictitious": true,
+  "summary": "Interstate industrial sale with IPI and freight",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "35261110203040000194550010000050031101851112",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "5003",
+    "numericCode": "10185111",
+    "issuedAt": "2026-11-18T08:50:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de producao do estabelecimento",
+      "type": "outbound",
+      "destination": "interstate",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "10203040000194",
+      "name": "Modelo Compressores Imaginarios S.A.",
+      "stateRegistration": "000000003",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Avenida Hipotetica",
+        "number": "1500",
+        "district": "Distrito Industrial",
+        "cityCode": "3550308",
+        "city": "Sao Paulo",
+        "uf": "SP",
+        "zipCode": "01000000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "50607080000116"
+      },
+      "name": "Comercial Inventada do Parana Ltda",
+      "stateRegistration": "000000012",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Rua Imaginaria",
+        "number": "77",
+        "district": "Centro",
+        "cityCode": "4106902",
+        "city": "Curitiba",
+        "uf": "PR",
+        "zipCode": "80000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-100",
+        "description": "Compressor de ar modelo ficticio 10 pes",
+        "ncm": "84148019",
+        "cfop": "6101",
+        "unit": "UN",
+        "quantity": 2,
+        "unitPrice": 6890,
+        "grossValue": 13780,
+        "freight": 180,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 13960,
+            "rate": 12,
+            "amount": 1675.2
+          },
+          "ipi": 689,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 13780,
+            "rate": 1.65,
+            "amount": 227.37
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 13780,
+            "rate": 7.6,
+            "amount": 1047.28
+          }
+        }
+      },
+      {
+        "number": 2,
+        "code": "FIC-004",
+        "description": "Valvula de alivio imaginaria",
+        "ncm": "84814000",
+        "cfop": "6101",
+        "unit": "UN",
+        "quantity": 3,
+        "unitPrice": 412.37,
+        "grossValue": 1237.11,
+        "freight": 20,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 1257.11,
+            "rate": 12,
+            "amount": 150.85
+          },
+          "ipi": 123.71,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 1237.11,
+            "rate": 1.65,
+            "amount": 20.41
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 1237.11,
+            "rate": 7.6,
+            "amount": 94.02
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 15217.11,
+      "icms": 1826.05,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 15017.11,
+      "freight": 200,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 812.71,
+      "ipiReturned": 0,
+      "pis": 247.78,
+      "cofins": 1141.3,
+      "otherCosts": 0,
+      "invoice": 16029.82
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000005003",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-18T08:50:42-03:00"
+    }
+  }
+}

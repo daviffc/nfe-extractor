@@ -1,0 +1,127 @@
+{
+  "fictitious": true,
+  "summary": "Sale of an industrialized product with IPI 5%",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "35261110203040000194550010000050021101850747",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "5002",
+    "numericCode": "10185074",
+    "issuedAt": "2026-11-13T15:25:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de producao do estabelecimento",
+      "type": "outbound",
+      "destination": "interstate",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "10203040000194",
+      "name": "Modelo Compressores Imaginarios S.A.",
+      "stateRegistration": "000000003",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Avenida Hipotetica",
+        "number": "1500",
+        "district": "Distrito Industrial",
+        "cityCode": "3550308",
+        "city": "Sao Paulo",
+        "uf": "SP",
+        "zipCode": "01000000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "90807060000103"
+      },
+      "name": "Oficina Modelo Mineira Ltda",
+      "stateRegistration": "000000013",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Rua Exemplar",
+        "number": "310",
+        "district": "Funcionarios",
+        "cityCode": "3106200",
+        "city": "Belo Horizonte",
+        "uf": "MG",
+        "zipCode": "30000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-100",
+        "description": "Compressor de ar modelo ficticio 10 pes",
+        "ncm": "84148019",
+        "cfop": "6101",
+        "unit": "UN",
+        "quantity": 1,
+        "unitPrice": 6890,
+        "grossValue": 6890,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 6890,
+            "rate": 12,
+            "amount": 826.8
+          },
+          "ipi": 344.5,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 6890,
+            "rate": 1.65,
+            "amount": 113.69
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 6890,
+            "rate": 7.6,
+            "amount": 523.64
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 6890,
+      "icms": 826.8,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 6890,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 344.5,
+      "ipiReturned": 0,
+      "pis": 113.69,
+      "cofins": 523.64,
+      "otherCosts": 0,
+      "invoice": 7234.5
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000005002",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-13T15:25:42-03:00"
+    }
+  }
+}

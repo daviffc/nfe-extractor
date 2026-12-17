@@ -8,21 +8,21 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] GitHub Actions CI (lint, typecheck, test, build)
 
 ## Deterministic XML pipeline (layout 4.00)
-- [ ] Zod schema for the normalized invoice (issuer, recipient, items, NCM, CFOP, ICMS, PIS, COFINS, totals)
-- [ ] Deterministic XML parser (`nfeProc` and bare `NFe` roots)
-- [ ] Unit tests for the parser and schema
+- [x] Zod schema for the normalized invoice (issuer, recipient, items, NCM, CFOP, ICMS, PIS, COFINS, totals)
+- [x] Deterministic XML parser (`nfeProc` and bare `NFe` roots)
+- [x] Unit tests for the parser and schema
 
 ## Validation rules
-- [ ] Configurable rule engine (enable/disable rules, tolerance)
-- [ ] CNPJ / CPF check digits
-- [ ] Sum of items equals declared totals
-- [ ] CFOP coherent with operation type and destination
-- [ ] Access key (chave de acesso) check digit
+- [x] Configurable rule engine (enable/disable rules, tolerance)
+- [x] CNPJ / CPF check digits
+- [x] Sum of items equals declared totals
+- [x] CFOP coherent with operation type and destination
+- [x] Access key (chave de acesso) check digit
 
 ## Fixtures
-- [ ] At least 8 fictitious XML fixtures with expected JSON
-- [ ] Complete the set of 20 fictitious fixtures
-- [ ] Snapshot-style test that walks every fixture
+- [x] At least 8 fictitious XML fixtures with expected JSON
+- [x] Complete the set of 20 fictitious fixtures
+- [x] Test that walks every fixture (expected JSON comes from an independent generator)
 
 ## Interfaces
 - [ ] CLI: `nfe-extract invoice.xml`

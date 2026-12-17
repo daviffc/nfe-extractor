@@ -1,0 +1,128 @@
+{
+  "fictitious": true,
+  "summary": "Return of goods to the supplier (finNFe 4, CFOP 5202)",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "42261111222333000181550010000010071100372595",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "1007",
+    "numericCode": "10037259",
+    "issuedAt": "2026-11-17T17:00:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Devolucao de compra",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "return"
+    },
+    "issuer": {
+      "cnpj": "11222333000181",
+      "name": "Ficticia Pecas Industriais Ltda",
+      "tradeName": "Ficticia Pecas",
+      "stateRegistration": "000000001",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Rua das Amostras",
+        "number": "100",
+        "district": "Centro",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89201000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "24681357000140"
+      },
+      "name": "Fornecedor Exemplo Catarinense Ltda",
+      "stateRegistration": "000000015",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Rua Presumida",
+        "number": "15",
+        "district": "Itaum",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89210000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-003",
+        "description": "Oleo lubrificante exemplo 1L",
+        "ncm": "27101932",
+        "cfop": "5202",
+        "unit": "L",
+        "quantity": 6,
+        "unitPrice": 31.9,
+        "grossValue": 191.4,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 191.4,
+            "rate": 17,
+            "amount": 32.54
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 191.4,
+            "rate": 1.65,
+            "amount": 3.16
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 191.4,
+            "rate": 7.6,
+            "amount": 14.55
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 191.4,
+      "icms": 32.54,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 191.4,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 3.16,
+      "cofins": 14.55,
+      "otherCosts": 0,
+      "invoice": 191.4
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000001007",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-17T17:00:42-03:00"
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "fictitious": true,
+  "summary": "INVALID: interstate sale using an internal CFOP (5102)",
+  "validation": {
+    "valid": false,
+    "failedRules": [
+      "cfop-operation"
+    ]
+  },
+  "invoice": {
+    "accessKey": "42261111222333000181550010000010111100374078",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "1011",
+    "numericCode": "10037407",
+    "issuedAt": "2026-11-27T09:45:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de mercadoria",
+      "type": "outbound",
+      "destination": "interstate",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "11222333000181",
+      "name": "Ficticia Pecas Industriais Ltda",
+      "tradeName": "Ficticia Pecas",
+      "stateRegistration": "000000001",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Rua das Amostras",
+        "number": "100",
+        "district": "Centro",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89201000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "50607080000116"
+      },
+      "name": "Comercial Inventada do Parana Ltda",
+      "stateRegistration": "000000012",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Rua Imaginaria",
+        "number": "77",
+        "district": "Centro",
+        "cityCode": "4106902",
+        "city": "Curitiba",
+        "uf": "PR",
+        "zipCode": "80000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-004",
+        "description": "Valvula de alivio imaginaria",
+        "ncm": "84814000",
+        "cfop": "6102",
+        "unit": "UN",
+        "quantity": 3,
+        "unitPrice": 412.37,
+        "grossValue": 1237.11,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 1237.11,
+            "rate": 12,
+            "amount": 148.45
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 1237.11,
+            "rate": 1.65,
+            "amount": 20.41
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 1237.11,
+            "rate": 7.6,
+            "amount": 94.02
+          }
+        }
+      },
+      {
+        "number": 2,
+        "code": "FIC-002",
+        "description": "Correia dentada ficticia",
+        "ncm": "40103900",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 2,
+        "unitPrice": 80.5,
+        "grossValue": 161,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 161,
+            "rate": 12,
+            "amount": 19.32
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 161,
+            "rate": 1.65,
+            "amount": 2.66
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 161,
+            "rate": 7.6,
+            "amount": 12.24
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 1398.11,
+      "icms": 167.77,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 1398.11,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 23.07,
+      "cofins": 106.26,
+      "otherCosts": 0,
+      "invoice": 1398.11
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000001011",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-27T09:45:42-03:00"
+    }
+  }
+}

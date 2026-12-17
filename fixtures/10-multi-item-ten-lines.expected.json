@@ -1,0 +1,488 @@
+{
+  "fictitious": true,
+  "summary": "Internal sale with ten lines",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "42261111222333000181550010000010061100372229",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "1006",
+    "numericCode": "10037222",
+    "issuedAt": "2026-11-16T10:05:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de mercadoria",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "11222333000181",
+      "name": "Ficticia Pecas Industriais Ltda",
+      "tradeName": "Ficticia Pecas",
+      "stateRegistration": "000000001",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Rua das Amostras",
+        "number": "100",
+        "district": "Centro",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89201000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "44555666000181"
+      },
+      "name": "Exemplo Distribuidora Ficticia S.A.",
+      "stateRegistration": "000000011",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Avenida do Teste",
+        "number": "2000",
+        "district": "Distrito Industrial",
+        "cityCode": "4205407",
+        "city": "Florianopolis",
+        "uf": "SC",
+        "zipCode": "88000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-300",
+        "description": "Item de catalogo ficticio 1",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 1,
+        "unitPrice": 9.99,
+        "grossValue": 9.99,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 9.99,
+            "rate": 17,
+            "amount": 1.7
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 9.99,
+            "rate": 1.65,
+            "amount": 0.16
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 9.99,
+            "rate": 7.6,
+            "amount": 0.76
+          }
+        }
+      },
+      {
+        "number": 2,
+        "code": "FIC-301",
+        "description": "Item de catalogo ficticio 2",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 2,
+        "unitPrice": 13.32,
+        "grossValue": 26.64,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 26.64,
+            "rate": 17,
+            "amount": 4.53
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 26.64,
+            "rate": 1.65,
+            "amount": 0.44
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 26.64,
+            "rate": 7.6,
+            "amount": 2.02
+          }
+        }
+      },
+      {
+        "number": 3,
+        "code": "FIC-302",
+        "description": "Item de catalogo ficticio 3",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 3,
+        "unitPrice": 16.65,
+        "grossValue": 49.95,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 49.95,
+            "rate": 17,
+            "amount": 8.49
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 49.95,
+            "rate": 1.65,
+            "amount": 0.82
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 49.95,
+            "rate": 7.6,
+            "amount": 3.8
+          }
+        }
+      },
+      {
+        "number": 4,
+        "code": "FIC-303",
+        "description": "Item de catalogo ficticio 4",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 4,
+        "unitPrice": 19.98,
+        "grossValue": 79.92,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 79.92,
+            "rate": 17,
+            "amount": 13.59
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 79.92,
+            "rate": 1.65,
+            "amount": 1.32
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 79.92,
+            "rate": 7.6,
+            "amount": 6.07
+          }
+        }
+      },
+      {
+        "number": 5,
+        "code": "FIC-304",
+        "description": "Item de catalogo ficticio 5",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 5,
+        "unitPrice": 23.31,
+        "grossValue": 116.55,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 116.55,
+            "rate": 17,
+            "amount": 19.81
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 116.55,
+            "rate": 1.65,
+            "amount": 1.92
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 116.55,
+            "rate": 7.6,
+            "amount": 8.86
+          }
+        }
+      },
+      {
+        "number": 6,
+        "code": "FIC-305",
+        "description": "Item de catalogo ficticio 6",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 6,
+        "unitPrice": 26.64,
+        "grossValue": 159.84,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 159.84,
+            "rate": 17,
+            "amount": 27.17
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 159.84,
+            "rate": 1.65,
+            "amount": 2.64
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 159.84,
+            "rate": 7.6,
+            "amount": 12.15
+          }
+        }
+      },
+      {
+        "number": 7,
+        "code": "FIC-306",
+        "description": "Item de catalogo ficticio 7",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 7,
+        "unitPrice": 29.97,
+        "grossValue": 209.79,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 209.79,
+            "rate": 17,
+            "amount": 35.66
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 209.79,
+            "rate": 1.65,
+            "amount": 3.46
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 209.79,
+            "rate": 7.6,
+            "amount": 15.94
+          }
+        }
+      },
+      {
+        "number": 8,
+        "code": "FIC-307",
+        "description": "Item de catalogo ficticio 8",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 8,
+        "unitPrice": 33.3,
+        "grossValue": 266.4,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 266.4,
+            "rate": 17,
+            "amount": 45.29
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 266.4,
+            "rate": 1.65,
+            "amount": 4.4
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 266.4,
+            "rate": 7.6,
+            "amount": 20.25
+          }
+        }
+      },
+      {
+        "number": 9,
+        "code": "FIC-308",
+        "description": "Item de catalogo ficticio 9",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 9,
+        "unitPrice": 36.63,
+        "grossValue": 329.67,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 329.67,
+            "rate": 17,
+            "amount": 56.04
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 329.67,
+            "rate": 1.65,
+            "amount": 5.44
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 329.67,
+            "rate": 7.6,
+            "amount": 25.05
+          }
+        }
+      },
+      {
+        "number": 10,
+        "code": "FIC-309",
+        "description": "Item de catalogo ficticio 10",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 10,
+        "unitPrice": 39.96,
+        "grossValue": 399.6,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 399.6,
+            "rate": 17,
+            "amount": 67.93
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 399.6,
+            "rate": 1.65,
+            "amount": 6.59
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 399.6,
+            "rate": 7.6,
+            "amount": 30.37
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 1648.35,
+      "icms": 280.21,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 1648.35,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 27.19,
+      "cofins": 125.27,
+      "otherCosts": 0,
+      "invoice": 1648.35
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000001006",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-16T10:05:42-03:00"
+    }
+  }
+}
