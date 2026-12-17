@@ -1,0 +1,168 @@
+{
+  "fictitious": true,
+  "summary": "Internal sale (SC to SC), normal tax regime, ICMS 17%",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "42261111222333000181550010000010011100370378",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "1001",
+    "numericCode": "10037037",
+    "issuedAt": "2026-11-03T09:15:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de mercadoria",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "11222333000181",
+      "name": "Ficticia Pecas Industriais Ltda",
+      "tradeName": "Ficticia Pecas",
+      "stateRegistration": "000000001",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Rua das Amostras",
+        "number": "100",
+        "district": "Centro",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89201000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "44555666000181"
+      },
+      "name": "Exemplo Distribuidora Ficticia S.A.",
+      "stateRegistration": "000000011",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Avenida do Teste",
+        "number": "2000",
+        "district": "Distrito Industrial",
+        "cityCode": "4205407",
+        "city": "Florianopolis",
+        "uf": "SC",
+        "zipCode": "88000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-001",
+        "description": "Filtro de ar ficticio",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 10,
+        "unitPrice": 25,
+        "grossValue": 250,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 250,
+            "rate": 17,
+            "amount": 42.5
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 250,
+            "rate": 1.65,
+            "amount": 4.13
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 250,
+            "rate": 7.6,
+            "amount": 19
+          }
+        }
+      },
+      {
+        "number": 2,
+        "code": "FIC-002",
+        "description": "Correia dentada ficticia",
+        "ncm": "40103900",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 2,
+        "unitPrice": 80.5,
+        "grossValue": 161,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 11,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 150,
+            "rate": 17,
+            "amount": 25.5
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 150,
+            "rate": 1.65,
+            "amount": 2.48
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 150,
+            "rate": 7.6,
+            "amount": 11.4
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 400,
+      "icms": 68,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 411,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 11,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 6.61,
+      "cofins": 30.4,
+      "otherCosts": 0,
+      "invoice": 400
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000001001",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-03T09:15:42-03:00"
+    }
+  }
+}

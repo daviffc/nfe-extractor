@@ -20,9 +20,9 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] Access key (chave de acesso) check digit
 
 ## Fixtures
-- [ ] At least 8 fictitious XML fixtures with expected JSON
-- [ ] Complete the set of 20 fictitious fixtures
-- [ ] Snapshot-style test that walks every fixture
+- [x] At least 8 fictitious XML fixtures with expected JSON
+- [x] Complete the set of 20 fictitious fixtures
+- [x] Test that walks every fixture (expected JSON comes from an independent generator)
 
 ## Interfaces
 - [ ] CLI: `nfe-extract invoice.xml`

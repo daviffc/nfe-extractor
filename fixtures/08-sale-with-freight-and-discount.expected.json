@@ -1,0 +1,208 @@
+{
+  "fictitious": true,
+  "summary": "Sale with freight and discounts split across items",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "42261111222333000181550010000010051100371853",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "1005",
+    "numericCode": "10037185",
+    "issuedAt": "2026-11-12T09:40:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda de mercadoria",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "11222333000181",
+      "name": "Ficticia Pecas Industriais Ltda",
+      "tradeName": "Ficticia Pecas",
+      "stateRegistration": "000000001",
+      "taxRegime": "normal",
+      "address": {
+        "street": "Rua das Amostras",
+        "number": "100",
+        "district": "Centro",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89201000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CNPJ",
+        "number": "44555666000181"
+      },
+      "name": "Exemplo Distribuidora Ficticia S.A.",
+      "stateRegistration": "000000011",
+      "stateRegistrationIndicator": "contributor",
+      "address": {
+        "street": "Avenida do Teste",
+        "number": "2000",
+        "district": "Distrito Industrial",
+        "cityCode": "4205407",
+        "city": "Florianopolis",
+        "uf": "SC",
+        "zipCode": "88000000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-004",
+        "description": "Valvula de alivio imaginaria",
+        "ncm": "84814000",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 3,
+        "unitPrice": 412.37,
+        "grossValue": 1237.11,
+        "freight": 25,
+        "insurance": 0,
+        "discount": 37.11,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 1225,
+            "rate": 17,
+            "amount": 208.25
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 1200,
+            "rate": 1.65,
+            "amount": 19.8
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 1200,
+            "rate": 7.6,
+            "amount": 91.2
+          }
+        }
+      },
+      {
+        "number": 2,
+        "code": "FIC-001",
+        "description": "Filtro de ar ficticio",
+        "ncm": "84213990",
+        "cfop": "5102",
+        "unit": "UN",
+        "quantity": 10,
+        "unitPrice": 25,
+        "grossValue": 250,
+        "freight": 15.5,
+        "insurance": 0,
+        "discount": 5,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 260.5,
+            "rate": 17,
+            "amount": 44.29
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 245,
+            "rate": 1.65,
+            "amount": 4.04
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 245,
+            "rate": 7.6,
+            "amount": 18.62
+          }
+        }
+      },
+      {
+        "number": 3,
+        "code": "FIC-003",
+        "description": "Oleo lubrificante exemplo 1L",
+        "ncm": "27101932",
+        "cfop": "5102",
+        "unit": "L",
+        "quantity": 24,
+        "unitPrice": 31.9,
+        "grossValue": 765.6,
+        "freight": 9.5,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMS00",
+            "origin": "0",
+            "cst": "00",
+            "base": 775.1,
+            "rate": 17,
+            "amount": 131.77
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISAliq",
+            "cst": "01",
+            "base": 765.6,
+            "rate": 1.65,
+            "amount": 12.63
+          },
+          "cofins": {
+            "group": "COFINSAliq",
+            "cst": "01",
+            "base": 765.6,
+            "rate": 7.6,
+            "amount": 58.19
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 2260.6,
+      "icms": 384.31,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 2252.71,
+      "freight": 50,
+      "insurance": 0,
+      "discount": 42.11,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 36.47,
+      "cofins": 168.01,
+      "otherCosts": 0,
+      "invoice": 2260.6
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000001005",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-12T09:40:42-03:00"
+    }
+  }
+}

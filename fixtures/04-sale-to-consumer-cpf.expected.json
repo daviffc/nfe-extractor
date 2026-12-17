@@ -1,0 +1,127 @@
+{
+  "fictitious": true,
+  "summary": "Sale to an individual consumer identified by CPF",
+  "validation": {
+    "valid": true,
+    "failedRules": []
+  },
+  "invoice": {
+    "accessKey": "42261177888999000181550010000003021100111746",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "302",
+    "numericCode": "10011174",
+    "issuedAt": "2026-11-06T16:45:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda a consumidor final",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "77888999000181",
+      "name": "Loja Exemplo de Ferramentas ME",
+      "tradeName": "Exemplo Ferramentas",
+      "stateRegistration": "000000002",
+      "taxRegime": "simples_nacional",
+      "address": {
+        "street": "Rua do Teste",
+        "number": "42",
+        "district": "Velha",
+        "cityCode": "4202404",
+        "city": "Blumenau",
+        "uf": "SC",
+        "zipCode": "89036000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CPF",
+        "number": "12345678909"
+      },
+      "name": "Fulano de Tal Ficticio",
+      "stateRegistrationIndicator": "non_contributor",
+      "address": {
+        "street": "Rua dos Exemplos",
+        "number": "9",
+        "district": "Bairro Teste",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89202000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-200",
+        "description": "Jogo de chaves exemplo 12 pecas",
+        "ncm": "82041100",
+        "cfop": "5102",
+        "unit": "JG",
+        "quantity": 1,
+        "unitPrice": 59.99,
+        "grossValue": 59.99,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMSSN102",
+            "origin": "0",
+            "csosn": "102",
+            "base": 0,
+            "rate": 0,
+            "amount": 0
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISOutr",
+            "cst": "49",
+            "base": 0,
+            "rate": 0,
+            "amount": 0
+          },
+          "cofins": {
+            "group": "COFINSOutr",
+            "cst": "49",
+            "base": 0,
+            "rate": 0,
+            "amount": 0
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 0,
+      "icms": 0,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 59.99,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 0,
+      "cofins": 0,
+      "otherCosts": 0,
+      "invoice": 59.99
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000000302",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-06T16:45:42-03:00"
+    }
+  }
+}
