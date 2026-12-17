@@ -8,9 +8,9 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] GitHub Actions CI (lint, typecheck, test, build)
 
 ## Deterministic XML pipeline (layout 4.00)
-- [ ] Zod schema for the normalized invoice (issuer, recipient, items, NCM, CFOP, ICMS, PIS, COFINS, totals)
-- [ ] Deterministic XML parser (`nfeProc` and bare `NFe` roots)
-- [ ] Unit tests for the parser and schema
+- [x] Zod schema for the normalized invoice (issuer, recipient, items, NCM, CFOP, ICMS, PIS, COFINS, totals)
+- [x] Deterministic XML parser (`nfeProc` and bare `NFe` roots)
+- [x] Unit tests for the parser and schema
 
 ## Validation rules
 - [ ] Configurable rule engine (enable/disable rules, tolerance)
