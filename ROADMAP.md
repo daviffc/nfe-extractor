@@ -13,11 +13,11 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] Unit tests for the parser and schema
 
 ## Validation rules
-- [ ] Configurable rule engine (enable/disable rules, tolerance)
-- [ ] CNPJ / CPF check digits
-- [ ] Sum of items equals declared totals
-- [ ] CFOP coherent with operation type and destination
-- [ ] Access key (chave de acesso) check digit
+- [x] Configurable rule engine (enable/disable rules, tolerance)
+- [x] CNPJ / CPF check digits
+- [x] Sum of items equals declared totals
+- [x] CFOP coherent with operation type and destination
+- [x] Access key (chave de acesso) check digit
 
 ## Fixtures
 - [ ] At least 8 fictitious XML fixtures with expected JSON
