@@ -1,0 +1,35 @@
+# Roadmap
+
+Progress tracker for `nfe-extractor`. Items are checked off as they land on `main`.
+
+## Foundation
+- [x] Node 22 + TypeScript + ESLint + Vitest scaffold
+- [x] MIT license, `.gitignore`, roadmap
+- [x] GitHub Actions CI (lint, typecheck, test, build)
+
+## Deterministic XML pipeline (layout 4.00)
+- [ ] Zod schema for the normalized invoice (issuer, recipient, items, NCM, CFOP, ICMS, PIS, COFINS, totals)
+- [ ] Deterministic XML parser (`nfeProc` and bare `NFe` roots)
+- [ ] Unit tests for the parser and schema
+
+## Validation rules
+- [ ] Configurable rule engine (enable/disable rules, tolerance)
+- [ ] CNPJ / CPF check digits
+- [ ] Sum of items equals declared totals
+- [ ] CFOP coherent with operation type and destination
+- [ ] Access key (chave de acesso) check digit
+
+## Fixtures
+- [ ] At least 8 fictitious XML fixtures with expected JSON
+- [ ] Complete the set of 20 fictitious fixtures
+- [ ] Snapshot-style test that walks every fixture
+
+## Interfaces
+- [ ] CLI: `nfe-extract invoice.xml`
+- [ ] HTTP endpoint (`POST /extract`)
+- [ ] Dockerfile
+
+## Next steps
+- [ ] LLM extraction interface for scanned PDFs (Zod validation + retry, fake provider in CI)
+- [ ] Optional PostgreSQL persistence
+- [ ] Docker Compose (API + Postgres)

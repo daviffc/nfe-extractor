@@ -1,0 +1,47 @@
+{
+  "name": "nfe-extractor",
+  "version": "0.1.0",
+  "description": "Deterministic extractor and validator for Brazilian electronic invoices (NF-e, layout 4.00): XML in, validated JSON out.",
+  "license": "MIT",
+  "author": "Davi Coelho",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "nfe",
+    "nf-e",
+    "invoice",
+    "xml",
+    "zod",
+    "brazil"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/daviffc/nfe-extractor.git"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
