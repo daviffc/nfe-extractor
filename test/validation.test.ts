@@ -100,7 +100,7 @@ describe('validateInvoice', () => {
         rule: 'cfop-operation',
         severity: 'error',
         path: 'items.1.cfop',
-        message: 'CFOP 6102 does not match a internal outbound operation (expected 5xxx)',
+        message: 'CFOP 6102 does not match the operation (internal outbound, expected 5xxx)',
       },
     ]);
   });

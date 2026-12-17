@@ -1,27 +1,316 @@
 # nfe-extractor
 
-> 🚧 **Work in progress**
+[![CI](https://github.com/daviffc/nfe-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/daviffc/nfe-extractor/actions/workflows/ci.yml)
+![Node 22](https://img.shields.io/badge/node-22-339933)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Deterministic extractor for Brazilian electronic invoices (NF-e, layout 4.00).
-It turns the invoice XML into a normalized JSON document validated with
-[Zod](https://zod.dev), and runs configurable consistency checks on it.
-No AI is involved in reading XML: the same input always yields the same output.
+> 🚧 **Work in progress.** The deterministic XML pipeline, validation rules, CLI and HTTP
+> endpoint work today. LLM extraction for scanned PDFs and PostgreSQL persistence are next
+> (see [roadmap](#roadmap)).
 
-See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
+Extracts data from Brazilian electronic invoices (**NF-e, layout 4.00**) into a normalized
+JSON document validated with [Zod](https://zod.dev), then runs configurable consistency checks
+on it: CNPJ/CPF check digits, access key, item sums vs. declared totals, the invoice total
+formula and CFOP vs. operation type.
 
-## Requirements
+Reading XML is **deterministic, no AI involved**: the same input always yields the same output,
+and a missing or malformed tag is reported with its exact XML path.
 
-- Node.js 22+
+## What works today
+
+| Area | Status |
+| --- | --- |
+| Parser for `nfeProc` (authorized) and bare `NFe` documents, layout 4.00 | ✅ |
+| Normalized schema: issuer, recipient, items, NCM, CFOP, ICMS, IPI, PIS, COFINS, totals, protocol | ✅ |
+| 8 configurable rules (enable, disable or downgrade to warning; sum tolerance) | ✅ |
+| 20 fictitious fixtures with expected JSON, checked on every CI run | ✅ |
+| `nfe-extract` CLI and `POST /extract` HTTP endpoint | ✅ |
+| Docker image, GitHub Actions (lint, typecheck, test, build, image smoke test) | ✅ |
+| LLM extraction for scanned PDFs, PostgreSQL persistence | ⏳ next |
+
+## Quick start
+
+Requires Node.js 22+.
+
+```bash
+git clone https://github.com/daviffc/nfe-extractor.git
+cd nfe-extractor
+npm ci && npm run build
+
+# CLI
+node dist/bin.js fixtures/04-sale-to-consumer-cpf.xml
+
+# HTTP API on :3000
+npm start
+curl -X POST -H 'content-type: application/xml' \
+  --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract
+```
+
+With Docker:
+
+```bash
+docker build -t nfe-extractor .
+docker run --rm -p 3000:3000 nfe-extractor
+```
+
+## Example output
+
+Real output of `node dist/bin.js fixtures/04-sale-to-consumer-cpf.xml` (fictitious data):
+
+<details>
+<summary>Show JSON</summary>
+
+```json
+{
+  "invoice": {
+    "accessKey": "42261177888999000181550010000003021100111746",
+    "layoutVersion": "4.00",
+    "model": "55",
+    "series": "1",
+    "number": "302",
+    "numericCode": "10011174",
+    "issuedAt": "2026-11-06T16:45:00-03:00",
+    "environment": "homologation",
+    "operation": {
+      "nature": "Venda a consumidor final",
+      "type": "outbound",
+      "destination": "internal",
+      "purpose": "normal"
+    },
+    "issuer": {
+      "cnpj": "77888999000181",
+      "name": "Loja Exemplo de Ferramentas ME",
+      "tradeName": "Exemplo Ferramentas",
+      "stateRegistration": "000000002",
+      "taxRegime": "simples_nacional",
+      "address": {
+        "street": "Rua do Teste",
+        "number": "42",
+        "district": "Velha",
+        "cityCode": "4202404",
+        "city": "Blumenau",
+        "uf": "SC",
+        "zipCode": "89036000",
+        "countryCode": "1058"
+      }
+    },
+    "recipient": {
+      "document": {
+        "type": "CPF",
+        "number": "12345678909"
+      },
+      "name": "Fulano de Tal Ficticio",
+      "stateRegistrationIndicator": "non_contributor",
+      "address": {
+        "street": "Rua dos Exemplos",
+        "number": "9",
+        "district": "Bairro Teste",
+        "cityCode": "4209102",
+        "city": "Joinville",
+        "uf": "SC",
+        "zipCode": "89202000"
+      }
+    },
+    "items": [
+      {
+        "number": 1,
+        "code": "FIC-200",
+        "description": "Jogo de chaves exemplo 12 pecas",
+        "ncm": "82041100",
+        "cfop": "5102",
+        "unit": "JG",
+        "quantity": 1,
+        "unitPrice": 59.99,
+        "grossValue": 59.99,
+        "freight": 0,
+        "insurance": 0,
+        "discount": 0,
+        "otherCosts": 0,
+        "taxes": {
+          "icms": {
+            "group": "ICMSSN102",
+            "origin": "0",
+            "csosn": "102",
+            "base": 0,
+            "rate": 0,
+            "amount": 0
+          },
+          "ipi": 0,
+          "pis": {
+            "group": "PISOutr",
+            "cst": "49",
+            "base": 0,
+            "rate": 0,
+            "amount": 0
+          },
+          "cofins": {
+            "group": "COFINSOutr",
+            "cst": "49",
+            "base": 0,
+            "rate": 0,
+            "amount": 0
+          }
+        }
+      }
+    ],
+    "totals": {
+      "icmsBase": 0,
+      "icms": 0,
+      "icmsExempted": 0,
+      "icmsStBase": 0,
+      "icmsSt": 0,
+      "fcp": 0,
+      "fcpSt": 0,
+      "products": 59.99,
+      "freight": 0,
+      "insurance": 0,
+      "discount": 0,
+      "importTax": 0,
+      "ipi": 0,
+      "ipiReturned": 0,
+      "pis": 0,
+      "cofins": 0,
+      "otherCosts": 0,
+      "invoice": 59.99
+    },
+    "additionalInfo": "DADOS FICTICIOS - DOCUMENTO SEM VALOR FISCAL",
+    "protocol": {
+      "number": "900000000000302",
+      "status": "100",
+      "reason": "Autorizado o uso da NF-e",
+      "receivedAt": "2026-11-06T16:45:42-03:00"
+    }
+  },
+  "validation": {
+    "valid": true,
+    "checkedRules": [
+      "issuer-cnpj",
+      "recipient-document",
+      "access-key",
+      "items-sum",
+      "tax-sum",
+      "invoice-total",
+      "cfop-operation",
+      "destination-state"
+    ],
+    "issues": []
+  }
+}
+```
+
+</details>
+
+A document that breaks a rule (`fixtures/19-cfop-does-not-match-operation.xml`, an interstate
+sale with an internal CFOP) exits with code 1 and reports:
+
+```json
+[
+  {
+    "rule": "cfop-operation",
+    "severity": "error",
+    "path": "items.1.cfop",
+    "message": "CFOP 5102 does not match the operation (interstate outbound, expected 6xxx)"
+  }
+]
+```
+
+## Validation rules
+
+| Rule | Default | Checks |
+| --- | --- | --- |
+| `issuer-cnpj` | error | Issuer CNPJ check digits |
+| `recipient-document` | error | Recipient CNPJ or CPF check digits |
+| `access-key` | error | Access key check digit, and that state, date, CNPJ, model, series, number and code embedded in it match the invoice |
+| `items-sum` | error | Item values add up to declared products, discount, freight, insurance and other costs |
+| `tax-sum` | error | Item ICMS (base and amount), IPI, PIS and COFINS add up to the declared totals |
+| `invoice-total` | error | `vNF = products - discount - exempted ICMS + ST + FCP-ST + freight + insurance + other + II + IPI + returned IPI` |
+| `cfop-operation` | error | Each CFOP starts with 1/2/3 (inbound) or 5/6/7 (outbound) according to the destination |
+| `destination-state` | warning | Declared destination (internal, interstate, foreign) matches issuer and recipient states |
+
+Sums are compared in cents to avoid floating point noise. Configure the rules with a JSON file:
+
+```json
+{ "tolerance": 0.05, "rules": { "destination-state": false, "access-key": "warning" } }
+```
+
+```bash
+node dist/bin.js --rules rules.json invoice.xml
+```
+
+## Usage
+
+### CLI
+
+```
+nfe-extract [--rules file.json] [--tolerance 0.01] [--no-validate] [--compact] <invoice.xml...>
+```
+
+Pass several files to get an array of results, or `-` to read from stdin.
+Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error.
+
+### HTTP
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/health` | `{"status":"ok"}` |
+| `POST` | `/extract` | XML in the body, returns `{ invoice, validation }`. `?validate=false` skips the rules |
+
+Errors: `400` empty body, `413` body over 5 MiB, `422` document is not a valid NF-e 4.00
+(with the list of issues and their paths).
+
+### Library
+
+```ts
+import { parseNfeXml, validateInvoice } from 'nfe-extractor';
+
+const invoice = parseNfeXml(xml); // throws NfeParseError with issue paths
+const report = validateInvoice(invoice, { rules: { 'destination-state': false } });
+```
+
+## Project layout
+
+```
+src/
+  schema.ts            Zod schema of the normalized invoice
+  parser.ts            deterministic XML -> invoice
+  validation/          rules engine and check-digit helpers
+  extract.ts           parse + validate, rules config schema
+  cli.ts, bin.ts       nfe-extract command
+  server.ts, serve.ts  HTTP interface
+fixtures/              20 fictitious NF-e XMLs with expected JSON
+scripts/               fixture generator (independent from src/)
+test/                  Vitest suites
+```
 
 ## Development
 
 ```bash
 npm ci
 npm run lint
+npm run typecheck
 npm test
 npm run build
+npm run fixtures   # regenerate fixtures/
 ```
+
+## Data policy
+
+Every XML in this repository is **fictitious** (invented companies and numbers, homologation
+environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `private/` and
+`*.real.xml` are git-ignored for local experiments.
+
+## Roadmap
+
+- [x] Deterministic parser and Zod schema for layout 4.00
+- [x] Configurable validation rules
+- [x] 20 fictitious fixtures with expected output
+- [x] CLI, HTTP endpoint, Docker image and CI
+- [ ] LLM extraction interface for scanned PDFs, validated with Zod and retried on failure (fake provider in CI)
+- [ ] Optional PostgreSQL persistence and Docker Compose
+
+Full checklist in [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Davi Coelho

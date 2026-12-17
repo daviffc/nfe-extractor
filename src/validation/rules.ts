@@ -168,7 +168,7 @@ export const RULES: readonly Rule[] = [
         .filter(({ item }) => !item.cfop.startsWith(prefix))
         .map(({ item, index }) => ({
           path: `items.${index}.cfop`,
-          message: `CFOP ${item.cfop} does not match a ${operation.destination} ${operation.type} operation (expected ${prefix}xxx)`,
+          message: `CFOP ${item.cfop} does not match the operation (${operation.destination} ${operation.type}, expected ${prefix}xxx)`,
         }));
     },
   },

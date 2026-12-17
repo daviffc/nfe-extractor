@@ -7,6 +7,10 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "nfe-extract": "dist/bin.js",
+    "nfe-extractor-server": "dist/serve.js"
+  },
   "engines": {
     "node": ">=22"
   },
@@ -15,10 +19,12 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/serve.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "fixtures": "node scripts/generate-fixtures.ts"
   },
   "keywords": [
     "nfe",
