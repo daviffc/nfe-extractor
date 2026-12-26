@@ -31,6 +31,6 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] CLI commands `parse`, `check` and `report`; whole folders; consolidated report in Markdown, JSON and CSV (totals by CFOP, NCM and issuer, issues with the reason, duplicate access keys)
 
 ## Next steps
-- [ ] LLM extraction interface for scanned PDFs (Zod validation + retry, fake provider in CI)
+- [x] LLM extraction interface for scanned PDFs (Zod validation + retry, fake provider in CI): `nfe-extract pdf`, Gemini over REST, exit code 3 for provider failures
 - [ ] Optional PostgreSQL persistence
 - [ ] Docker Compose (API + Postgres)

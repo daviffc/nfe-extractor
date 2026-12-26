@@ -6,7 +6,8 @@ export { NfeParseError, type ExtractionIssue } from './errors.js';
 export * from './schema.js';
 export * from './validation/index.js';
 export { extract, parseRulesConfig, RulesConfigSchema, type ExtractOptions, type ExtractionResult, type RulesConfig } from './extract.js';
-export { runCli, EXIT_OK, EXIT_INVALID, EXIT_USAGE, type CliIO } from './cli.js';
+export { runCli, EXIT_OK, EXIT_INVALID, EXIT_USAGE, EXIT_PROVIDER, type CliIO } from './cli.js';
+export * from './pdf/index.js';
 export { expandXmlPaths } from './files.js';
 export {
   buildBatchReport,
