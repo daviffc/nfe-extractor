@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { expandXmlPaths, runCli, type CliIO } from '../src/index.js';
+import { EXIT_PROVIDER, expandXmlPaths, FakePdfProvider, PdfProviderError, runCli, type CliIO } from '../src/index.js';
 
 const fixture = (name: string): string => new URL(`../fixtures/${name}.xml`, import.meta.url).pathname;
 const fixturesDir = fileURLToPath(new URL('../fixtures/', import.meta.url));
@@ -193,5 +194,64 @@ describe('nfe-extract CLI', () => {
     const t = fakeIO();
     expect(await runCli(['report', emptyDir], t.io)).toBe(2);
     expect(t.err()).toContain('no .xml files found');
+  });
+});
+
+describe('nfe-extract pdf', () => {
+  const validAnswer = JSON.stringify(
+    (JSON.parse(readFileSync(new URL('../fixtures/01-sale-internal-normal-regime.expected.json', import.meta.url), 'utf8')) as { invoice: unknown })
+      .invoice,
+  );
+  const pdfBytes = new Uint8Array(Buffer.from('%PDF-1.4\n% fictitious\n%%EOF\n', 'latin1'));
+
+  function pdfIO(provider: FakePdfProvider | undefined) {
+    const t = fakeIO();
+    const models: (string | undefined)[] = [];
+    t.io.readBinaryFile = async () => pdfBytes;
+    t.io.createPdfProvider = (model) => {
+      models.push(model);
+      return provider;
+    };
+    return { ...t, models };
+  }
+
+  it('prints the invoice with an llm source and exits 0 when the answer passes schema and rules', async () => {
+    const t = pdfIO(new FakePdfProvider([validAnswer]));
+    const code = await runCli(['pdf', '--model', 'gemini-test', 'danfe.pdf'], t.io);
+    expect(code).toBe(0);
+    const result = JSON.parse(t.out());
+    expect(result.source).toEqual({ kind: 'llm', provider: 'fake', attempts: 1 });
+    expect(result.validation.valid).toBe(true);
+    expect(t.models).toEqual(['gemini-test']);
+  });
+
+  it('exits 2 with a clear message when no key is configured', async () => {
+    const t = pdfIO(undefined);
+    expect(await runCli(['pdf', 'danfe.pdf'], t.io)).toBe(2);
+    expect(t.err()).toContain('GEMINI_API_KEY');
+  });
+
+  it('exits 1 and prints the issues when the model never produces a valid invoice', async () => {
+    const t = pdfIO(new FakePdfProvider(['{}']));
+    expect(await runCli(['pdf', 'danfe.pdf'], t.io)).toBe(1);
+    const result = JSON.parse(t.out());
+    expect(result.error).toContain('after 2 attempts');
+    expect(result.issues.length).toBeGreaterThan(0);
+  });
+
+  it('exits 3 when the provider fails, and says whether to try again', async () => {
+    const t = pdfIO(new FakePdfProvider([new PdfProviderError('Gemini answered HTTP 429', { status: 429, retryable: true })]));
+    expect(await runCli(['pdf', 'danfe.pdf'], t.io)).toBe(EXIT_PROVIDER);
+    expect(t.err()).toContain('HTTP 429 (temporary: try again later)');
+  });
+
+  it.each([
+    [['pdf', 'a.pdf', 'b.pdf'], 'exactly one PDF'],
+    [['pdf', '-'], 'exactly one PDF'],
+    [['parse', '--model', 'x', 'a.xml'], '--model only applies to "pdf"'],
+  ])('rejects %j as a usage error', async (argv, message) => {
+    const t = pdfIO(new FakePdfProvider([validAnswer]));
+    expect(await runCli(argv, t.io)).toBe(2);
+    expect(t.err()).toContain(message);
   });
 });

@@ -5,8 +5,8 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-> 🚧 **Work in progress.** The deterministic XML pipeline, validation rules, CLI and HTTP
-> endpoint work today. LLM extraction for scanned PDFs and PostgreSQL persistence are next
+> 🚧 **Work in progress.** The deterministic XML pipeline, validation rules, CLI, HTTP
+> endpoint and the optional LLM path for scanned PDFs work today. PostgreSQL persistence is next
 > (see [roadmap](#roadmap)).
 
 Extracts data from Brazilian electronic invoices (**NF-e, layout 4.00**) into a normalized
@@ -28,7 +28,8 @@ and a missing or malformed tag is reported with its exact XML path.
 | `nfe-extract` CLI and `POST /extract` HTTP endpoint | ✅ |
 | Batch mode: `check` and `report` over whole folders, consolidated Markdown, JSON and CSV report | ✅ |
 | Docker image, GitHub Actions (lint, typecheck, test, build, image smoke test) | ✅ |
-| LLM extraction for scanned PDFs, PostgreSQL persistence | ⏳ next |
+| Optional LLM extraction for scanned PDFs (Gemini), held to the same schema and rules, fake provider in CI | ✅ |
+| PostgreSQL persistence, Docker Compose | ⏳ next |
 
 ## Quick start
 
@@ -259,6 +260,35 @@ sale with an internal CFOP) exits with code 1 and reports:
 ]
 ```
 
+## Scanned PDFs (optional, uses an LLM)
+
+Some suppliers only send a scanned DANFE. `nfe-extract pdf` sends that PDF to Gemini and asks for
+the normalized invoice as JSON. This path is **separate and opt-in**: it needs `GEMINI_API_KEY` and
+network, while every XML command stays offline.
+
+```bash
+GEMINI_API_KEY=... node dist/bin.js pdf danfe.pdf          # default model: gemini-2.5-flash
+GEMINI_API_KEY=... node dist/bin.js pdf --model gemini-2.5-pro danfe.pdf
+```
+
+The model's answer is treated as untrusted input:
+
+1. The PDF is checked first: not empty, starts with `%PDF-`, at most 10 MiB.
+2. The answer must be one JSON object that passes the **same Zod schema** as the XML parser output.
+   The prompt carries a JSON Schema generated from that Zod schema, so the two cannot drift apart.
+3. If it does not pass, the model gets **one retry** with its previous answer and the list of errors.
+   A second failure ends with exit code `1` and the issues of the last answer.
+4. A valid shape only proves the shape. The **consistency rules** still run, and they catch the
+   typical misreads: the access key and CNPJ carry check digits, and item sums must match the totals.
+5. The output has `"source": {"kind": "llm", "provider": "gemini:<model>", "attempts": n}`, so
+   nobody mistakes model output for parsed XML.
+
+Provider failures (network, timeout, HTTP 429/5xx, rejected key) exit with code `3` and are not
+retried by the tool; the message says when trying again later can help. The Gemini client is plain
+`fetch` against the REST API, with the key in a header, never in the URL. CI only uses
+`FakePdfProvider`, a scripted provider, so the tests need no key and no network. No real-PDF accuracy
+number is published: there is no labeled set of scanned DANFEs in the repository yet.
+
 ## Validation rules
 
 | Rule | Default | Checks |
@@ -287,11 +317,13 @@ node dist/bin.js --rules rules.json invoice.xml
 ### CLI
 
 ```
-nfe-extract [--rules file.json] [--tolerance 0.01] [--no-validate] [--compact] <invoice.xml...>
+nfe-extract [parse|check|report] [--rules file.json] [--tolerance 0.01] [--no-validate] [--compact] <invoice.xml|dir...>
+nfe-extract pdf [--model name] [--rules file.json] [--no-validate] [--compact] <danfe.pdf>
 ```
 
 Pass several files to get an array of results, or `-` to read from stdin.
-Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error.
+Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error (including a missing
+`GEMINI_API_KEY` for `pdf`), `3` the LLM provider failed (`pdf` only).
 
 ### HTTP
 
@@ -320,6 +352,8 @@ src/
   parser.ts            deterministic XML -> invoice
   validation/          rules engine and check-digit helpers
   extract.ts           parse + validate, rules config schema
+  pdf/                 optional LLM path: provider interface, Gemini client, fake provider,
+                       prompt, schema check with one retry
   cli.ts, bin.ts       nfe-extract command
   server.ts, serve.ts  HTTP interface
 fixtures/              20 fictitious NF-e XMLs with expected JSON
@@ -350,7 +384,7 @@ environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `
 - [x] Configurable validation rules
 - [x] 20 fictitious fixtures with expected output
 - [x] CLI, HTTP endpoint, Docker image and CI
-- [ ] LLM extraction interface for scanned PDFs, validated with Zod and retried on failure (fake provider in CI)
+- [x] LLM extraction interface for scanned PDFs, validated with Zod and retried on failure (fake provider in CI)
 - [ ] Optional PostgreSQL persistence and Docker Compose
 
 Full checklist in [ROADMAP.md](ROADMAP.md).

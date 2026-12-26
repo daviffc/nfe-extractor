@@ -33,6 +33,8 @@ jobs:
           test "$status" -eq 1
           test -s report/report.md && test -s report/totals.csv && test -s report/issues.csv
           cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+          status=0; env -u GEMINI_API_KEY node dist/bin.js pdf README.md 2> /dev/null || status=$?
+          test "$status" -eq 2
 
   docker:
     runs-on: ubuntu-latest
