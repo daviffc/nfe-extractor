@@ -28,6 +28,7 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] CLI: `nfe-extract invoice.xml`
 - [x] HTTP endpoint (`POST /extract`)
 - [x] Dockerfile
+- [x] CLI commands `parse`, `check` and `report`; whole folders; consolidated report in Markdown, JSON and CSV (totals by CFOP, NCM and issuer, issues with the reason, duplicate access keys)
 
 ## Next steps
 - [ ] LLM extraction interface for scanned PDFs (Zod validation + retry, fake provider in CI)

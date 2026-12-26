@@ -1,19 +1,42 @@
-import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
-import { runCli, type CliIO } from '../src/index.js';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { expandXmlPaths, runCli, type CliIO } from '../src/index.js';
 
 const fixture = (name: string): string => new URL(`../fixtures/${name}.xml`, import.meta.url).pathname;
+const fixturesDir = fileURLToPath(new URL('../fixtures/', import.meta.url));
+let emptyDir = '';
+
+beforeAll(async () => {
+  emptyDir = await mkdtemp(join(tmpdir(), 'nfe-empty-'));
+  await writeFile(join(emptyDir, 'notes.txt'), 'not an invoice');
+});
+
+afterAll(async () => {
+  await rm(emptyDir, { recursive: true, force: true });
+});
 
 function fakeIO(files: Record<string, string> = {}, stdin = '') {
   const out: string[] = [];
   const err: string[] = [];
+  const written = new Map<string, string>();
   const io: CliIO = {
     stdout: (t) => out.push(t),
     stderr: (t) => err.push(t),
     readStdin: async () => stdin,
     readFile: async (path) => (path in files ? (files[path] as string) : readFile(path, 'utf8')),
+    expandPaths: async (paths) => {
+      const expanded: string[] = [];
+      for (const p of paths) expanded.push(...(p in files ? [p] : await expandXmlPaths([p])));
+      return expanded;
+    },
+    writeFile: async (path, content) => {
+      written.set(path, content);
+    },
   };
-  return { io, out: () => out.join(''), err: () => err.join('') };
+  return { io, out: () => out.join(''), err: () => err.join(''), written };
 }
 
 describe('nfe-extract CLI', () => {
@@ -87,5 +110,88 @@ describe('nfe-extract CLI', () => {
     const help = fakeIO();
     expect(await runCli(['--help'], help.io)).toBe(0);
     expect(help.out()).toContain('Usage: nfe-extract');
+  });
+
+  it('keeps "parse" as the default command and accepts it explicitly', async () => {
+    const implicit = fakeIO();
+    const explicit = fakeIO();
+    await runCli(['--compact', fixture('02-sale-interstate')], implicit.io);
+    await runCli(['parse', '--compact', fixture('02-sale-interstate')], explicit.io);
+    expect(explicit.out()).toBe(implicit.out());
+  });
+
+  it('parses every .xml file of a directory, recursively and in path order', async () => {
+    const t = fakeIO();
+    const code = await runCli(['parse', '--compact', fixturesDir], t.io);
+    expect(code).toBe(1);
+    const results = JSON.parse(t.out()) as { file: string }[];
+    expect(results).toHaveLength(20);
+    expect(results.map((r) => r.file)).toEqual([...results.map((r) => r.file)].sort());
+    expect(results[0]?.file).toMatch(/01-sale-internal-normal-regime\.xml$/);
+  });
+
+  it('check prints one status per document and no invoice body', async () => {
+    const t = fakeIO({ 'broken.xml': '<NFe/>' });
+    const code = await runCli(['check', fixture('01-sale-internal-normal-regime'), fixture('16-invalid-recipient-cpf'), 'broken.xml'], t.io);
+    expect(code).toBe(1);
+    const results = JSON.parse(t.out()) as { status: string; invoice?: unknown; issues: { rule?: string }[] }[];
+    expect(results.map((r) => r.status)).toEqual(['valid', 'invalid', 'failed']);
+    expect(results[1]?.issues.map((i) => i.rule)).toContain('recipient-document');
+    expect(results.every((r) => r.invoice === undefined)).toBe(true);
+  });
+
+  it('check exits 0 when every document passes', async () => {
+    const t = fakeIO();
+    expect(await runCli(['check', fixture('01-sale-internal-normal-regime'), fixture('05-export-sale')], t.io)).toBe(0);
+  });
+
+  it('report prints a Markdown summary of a directory by default', async () => {
+    const t = fakeIO();
+    expect(await runCli(['report', fixturesDir], t.io)).toBe(1);
+    expect(t.out()).toContain('# NF-e batch report');
+    expect(t.out()).toContain('## Totals by CFOP');
+    expect(t.out()).toContain('| 20 | 14 | 6 | 0 | 0 |');
+  });
+
+  it('report --format json prints the report object', async () => {
+    const t = fakeIO();
+    await runCli(['report', '--format', 'json', fixture('01-sale-internal-normal-regime')], t.io);
+    const report = JSON.parse(t.out());
+    expect(report.summary).toMatchObject({ files: 1, valid: 1, invalid: 0, failed: 0, duplicates: 0 });
+    expect(report.totals.some((r: { dimension: string }) => r.dimension === 'ncm')).toBe(true);
+  });
+
+  it('report --out writes the Markdown, JSON and CSV files and lists them', async () => {
+    const t = fakeIO();
+    expect(await runCli(['report', '--out', 'out', fixture('01-sale-internal-normal-regime')], t.io)).toBe(0);
+    expect([...t.written.keys()].map((p) => p.replaceAll('\\', '/')).sort()).toEqual(
+      ['out/documents.csv', 'out/issues.csv', 'out/report.json', 'out/report.md', 'out/totals.csv'],
+    );
+    const printed = JSON.parse(t.out());
+    expect(printed.written).toHaveLength(5);
+    expect(printed.summary.valid).toBe(1);
+  });
+
+  it('report exits 2 with a clear message when the output cannot be written', async () => {
+    const t = fakeIO();
+    t.io.writeFile = async () => {
+      throw new Error('EACCES: permission denied');
+    };
+    expect(await runCli(['report', '--out', '/root/forbidden', fixture('01-sale-internal-normal-regime')], t.io)).toBe(2);
+    expect(t.err()).toContain('could not write the report');
+  });
+
+  it('rejects options that do not belong to the command', async () => {
+    const a = fakeIO();
+    expect(await runCli(['check', '--no-validate', fixture('01-sale-internal-normal-regime')], a.io)).toBe(2);
+    expect(a.err()).toContain('--no-validate only applies to "parse"');
+    expect(await runCli(['parse', '--out', 'x', fixture('01-sale-internal-normal-regime')], fakeIO().io)).toBe(2);
+    expect(await runCli(['report', '--format', 'xml', fixture('01-sale-internal-normal-regime')], fakeIO().io)).toBe(2);
+  });
+
+  it('exits 2 when a directory has no .xml files', async () => {
+    const t = fakeIO();
+    expect(await runCli(['report', emptyDir], t.io)).toBe(2);
+    expect(t.err()).toContain('no .xml files found');
   });
 });

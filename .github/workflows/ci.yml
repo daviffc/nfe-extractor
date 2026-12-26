@@ -28,6 +28,11 @@ jobs:
           if node dist/bin.js fixtures/19-cfop-does-not-match-operation.xml > /dev/null; then
             echo "expected exit code 1 for an invalid fixture" && exit 1
           fi
+          node dist/bin.js check fixtures/01-sale-internal-normal-regime.xml fixtures/05-export-sale.xml > /dev/null
+          status=0; node dist/bin.js report --out report fixtures > /dev/null || status=$?
+          test "$status" -eq 1
+          test -s report/report.md && test -s report/totals.csv && test -s report/issues.csv
+          cat report/report.md >> "$GITHUB_STEP_SUMMARY"
 
   docker:
     runs-on: ubuntu-latest
