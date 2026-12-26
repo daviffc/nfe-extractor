@@ -40,11 +40,13 @@
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.17.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

@@ -6,8 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 > 🚧 **Work in progress.** The deterministic XML pipeline, validation rules, CLI, HTTP
-> endpoint and the optional LLM path for scanned PDFs work today. PostgreSQL persistence is next
-> (see [roadmap](#roadmap)).
+> endpoint, optional PostgreSQL persistence and the optional LLM path for scanned PDFs work
+> today. Hardening (API keys, rate limit, metrics) is next (see [roadmap](#roadmap)).
 
 Extracts data from Brazilian electronic invoices (**NF-e, layout 4.00**) into a normalized
 JSON document validated with [Zod](https://zod.dev), then runs configurable consistency checks
@@ -29,7 +29,7 @@ and a missing or malformed tag is reported with its exact XML path.
 | Batch mode: `check` and `report` over whole folders, consolidated Markdown, JSON and CSV report | ✅ |
 | Docker image, GitHub Actions (lint, typecheck, test, build, image smoke test) | ✅ |
 | Optional LLM extraction for scanned PDFs (Gemini), held to the same schema and rules, fake provider in CI | ✅ |
-| PostgreSQL persistence, Docker Compose | ⏳ next |
+| Optional PostgreSQL persistence (idempotent by access key), Docker Compose with API + database | ✅ |
 
 ## Quick start
 
@@ -49,11 +49,19 @@ curl -X POST -H 'content-type: application/xml' \
   --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract
 ```
 
-With Docker:
+With Docker (no database, nothing is stored):
 
 ```bash
 docker build -t nfe-extractor .
 docker run --rm -p 3000:3000 nfe-extractor
+```
+
+With Docker Compose (API + PostgreSQL 16, every extracted invoice is saved):
+
+```bash
+docker compose up --build
+curl -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract
+curl http://localhost:3000/invoices/42261111222333000181550010000010021100370740
 ```
 
 ## Batch reports
@@ -329,11 +337,31 @@ Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error (incl
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/health` | `{"status":"ok"}` |
-| `POST` | `/extract` | XML in the body, returns `{ invoice, validation }`. `?validate=false` skips the rules |
+| `GET` | `/health` | `{"status":"ok"}`; with a database also `"database":"up"`, or `503` and `"down"` |
+| `POST` | `/extract` | XML in the body, returns `{ invoice, validation }`. `?validate=false` skips the rules. With a database, also `stored: { created, receivedCount }` |
+| `GET` | `/invoices?issuer=<cnpj>&limit=20&offset=0` | Stored invoices, newest first, without the full documents (`limit` up to 100) |
+| `GET` | `/invoices/<accessKey>` | One stored invoice with the normalized document and the validation report |
 
-Errors: `400` empty body, `413` body over 5 MiB, `422` document is not a valid NF-e 4.00
-(with the list of issues and their paths).
+Errors: `400` empty body or bad parameter, `404` unknown access key, `413` body over 5 MiB,
+`422` document is not a valid NF-e 4.00 (with the list of issues and their paths), `501`
+`/invoices` without a database, `503` database unavailable (with `Retry-After`).
+
+### Persistence (optional)
+
+Set `DATABASE_URL` and the server creates its table on start (`CREATE TABLE IF NOT EXISTS`,
+under an advisory lock so several instances can start together) and saves every extracted
+invoice before answering. Without it, nothing is stored and the server needs no database.
+
+- **Idempotent by access key.** The 44-digit access key is the primary key. Sending the same
+  NF-e again (a client retry, a re-imported folder) updates the row and increments
+  `receivedCount` in one `INSERT ... ON CONFLICT` statement, so concurrent resends cannot create
+  duplicates. A test fires 20 concurrent saves of the same invoice and expects one insert.
+- **No silent loss.** A `200` means the invoice is in the database. If PostgreSQL is down the
+  answer is `503` with `Retry-After: 5`, the health check turns `503`, and resending later is safe.
+  If the table cannot be created at start, the server exits with code 1.
+- **Columns + JSONB.** Fields used to filter and sort (issuer CNPJ, issue date, total in cents,
+  verdict) are columns; the normalized invoice and the validation report are `jsonb`. Rationale
+  in [docs/decisions.md](docs/decisions.md).
 
 ### Library
 
@@ -356,6 +384,7 @@ src/
                        prompt, schema check with one retry
   cli.ts, bin.ts       nfe-extract command
   server.ts, serve.ts  HTTP interface
+  storage/             InvoiceStore port, PostgreSQL store (pg), in-memory store for tests
 fixtures/              20 fictitious NF-e XMLs with expected JSON
 scripts/               fixture generator (independent from src/)
 test/                  Vitest suites
@@ -367,10 +396,14 @@ test/                  Vitest suites
 npm ci
 npm run lint
 npm run typecheck
-npm test
+npm test           # PostgreSQL tests run too when DATABASE_URL is set (always in CI)
 npm run build
 npm run fixtures   # regenerate fixtures/
 ```
+
+`DATABASE_URL=postgres://user:pass@localhost:5432/db npm test` runs the same store contract
+against the in-memory store and a real PostgreSQL (the tests drop and recreate `nfe_invoices`,
+so point it at a throwaway database).
 
 ## Data policy
 
@@ -385,7 +418,8 @@ environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `
 - [x] 20 fictitious fixtures with expected output
 - [x] CLI, HTTP endpoint, Docker image and CI
 - [x] LLM extraction interface for scanned PDFs, validated with Zod and retried on failure (fake provider in CI)
-- [ ] Optional PostgreSQL persistence and Docker Compose
+- [x] Optional PostgreSQL persistence and Docker Compose
+- [ ] Hardening: API keys, rate limit, structured logs, metrics, load measurement
 
 Full checklist in [ROADMAP.md](ROADMAP.md).
 
