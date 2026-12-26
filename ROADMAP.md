@@ -32,5 +32,14 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 
 ## Next steps
 - [x] LLM extraction interface for scanned PDFs (Zod validation + retry, fake provider in CI): `nfe-extract pdf`, Gemini over REST, exit code 3 for provider failures
-- [ ] Optional PostgreSQL persistence
-- [ ] Docker Compose (API + Postgres)
+- [x] Optional PostgreSQL persistence: idempotent upsert by access key, `GET /invoices` and `GET /invoices/:accessKey`, 503 when the database is down, store contract tested against PostgreSQL in CI
+- [x] Docker Compose (API + Postgres) with a smoke test in CI that restarts the API and reads the invoice back
+
+## Hardening (production-grade bar)
+- [ ] API key on `/extract` and `/invoices`, with access-denied tests
+- [ ] Rate limit per client
+- [ ] Structured JSON logs with a request id
+- [ ] Prometheus metrics
+- [ ] Reproducible load measurement script with real results and a decision taken from it
+- [ ] Deployment config and instructions for a public demo
+- [ ] `docs/SYSTEM-DESIGN.pt-BR.md`

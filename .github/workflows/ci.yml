@@ -11,6 +11,22 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nfe
+          POSTGRES_PASSWORD: nfe-ci
+          POSTGRES_DB: nfe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nfe -d nfe"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://nfe:nfe-ci@localhost:5432/nfe
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,7 +36,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - name: Tests (PostgreSQL integration tests included)
+        run: npm test
       - run: npm run build
       - name: CLI smoke test
         run: |
@@ -43,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build image
         run: docker build -t nfe-extractor:ci .
-      - name: Smoke test the HTTP endpoint
+      - name: Smoke test the HTTP endpoint (no database)
         run: |
           docker run -d --name nfe -p 3000:3000 nfe-extractor:ci
           for i in $(seq 1 20); do curl -sf http://localhost:3000/health && break; sleep 1; done
@@ -51,3 +68,23 @@ jobs:
             --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
             | grep -q '"valid":true'
           docker rm -f nfe
+      - name: Smoke test Docker Compose (API + PostgreSQL)
+        run: |
+          docker compose up -d --build --wait
+          curl -sf http://localhost:3000/health | grep -q '"database":"up"'
+          curl -sf -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
+            | grep -q '"created":true'
+          curl -sf -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
+            | grep -q '"receivedCount":2'
+          key=42261111222333000181550010000010021100370740
+          curl -sf "http://localhost:3000/invoices/$key" | grep -q "\"accessKey\":\"$key\""
+          # Restart the API: the invoice must still be there (it lives in PostgreSQL, not in memory).
+          docker compose restart api
+          for i in $(seq 1 20); do curl -sf http://localhost:3000/health > /dev/null && break; sleep 1; done
+          curl -sf "http://localhost:3000/invoices/$key" | grep -q '"receivedCount":2'
+      - name: Compose logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop Compose
+        if: always()
+        run: docker compose down -v

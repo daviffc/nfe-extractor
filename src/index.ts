@@ -25,3 +25,4 @@ export {
   type TotalRow,
 } from './report.js';
 export { createExtractorServer, type ServerOptions } from './server.js';
+export * from './storage/index.js';
