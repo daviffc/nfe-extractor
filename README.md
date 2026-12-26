@@ -26,6 +26,7 @@ and a missing or malformed tag is reported with its exact XML path.
 | 8 configurable rules (enable, disable or downgrade to warning; sum tolerance) | ✅ |
 | 20 fictitious fixtures with expected JSON, checked on every CI run | ✅ |
 | `nfe-extract` CLI and `POST /extract` HTTP endpoint | ✅ |
+| Batch mode: `check` and `report` over whole folders, consolidated Markdown, JSON and CSV report | ✅ |
 | Docker image, GitHub Actions (lint, typecheck, test, build, image smoke test) | ✅ |
 | LLM extraction for scanned PDFs, PostgreSQL persistence | ⏳ next |
 
@@ -52,6 +53,49 @@ With Docker:
 ```bash
 docker build -t nfe-extractor .
 docker run --rm -p 3000:3000 nfe-extractor
+```
+
+## Batch reports
+
+`nfe-extract` has three commands. All of them run offline, take files or directories (read
+recursively, `.xml` only, in path order) and use the same exit codes: `0` every document parsed and
+passed the rules, `1` at least one is invalid or unreadable, `2` usage error or report not written.
+
+| Command | Output |
+| --- | --- |
+| `parse` (default) | Normalized invoice + validation report, JSON (an object for one file, an array otherwise) |
+| `check` | `[{ file, status: "valid" \| "invalid" \| "failed", accessKey, issues[] }]` |
+| `report` | Markdown (default) or `--format json`: `{ summary, documents[], totals[], issues[] }` |
+
+`report --out <dir>` writes `report.md`, `report.json`, `documents.csv`, `totals.csv` (one row per
+CFOP, NCM and issuer) and `issues.csv`, and prints the summary and the paths as JSON. Totals are
+summed in integer cents. A document whose access key already appeared in the batch is marked
+`duplicate` and left out of the totals. CSV cells that start with `=`, `+`, `-` or `@` are prefixed
+with `'` so a spreadsheet does not run them as formulas.
+
+Real output of `node dist/bin.js report fixtures` (fictitious data, shortened):
+
+```markdown
+| Files | Valid | Invalid | Failed to parse | Duplicates | Invoice total (BRL) |
+| --- | --- | --- | --- | --- | --- |
+| 20 | 14 | 6 | 0 | 0 | 76,991.03 |
+
+## Totals by CFOP
+
+| CFOP | Items | Gross value (BRL) |
+| --- | --- | --- |
+| 6101 | 4 | 28,797.11 |
+| 7101 | 1 | 27,560.00 |
+| 5102 | 26 | 7,290.60 |
+...
+
+## Issues
+
+| File | Rule | Severity | Path | Message |
+| --- | --- | --- | --- | --- |
+| fixtures/17-items-do-not-match-products-total.xml | items-sum | error | totals.products | products: declared 1025.60 but items add up to 1015.60 (difference 10.00) |
+| fixtures/19-cfop-does-not-match-operation.xml | cfop-operation | error | items.1.cfop | CFOP 5102 does not match the operation (interstate outbound, expected 6xxx) |
+...
 ```
 
 ## Example output
