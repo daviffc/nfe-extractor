@@ -3,6 +3,8 @@ import { NfeParseError } from './errors.js';
 import { extract, type ExtractOptions } from './extract.js';
 import { ApiKeyAuth } from './http/auth.js';
 import { FixedWindowRateLimiter } from './http/rate-limit.js';
+import { errorFields, resolveRequestId, silentLogger, type Logger } from './observability/logger.js';
+import { ExtractorMetrics, routePattern } from './observability/metrics.js';
 import { StoreUnavailableError, type InvoiceStore } from './storage/store.js';
 
 export interface AuthOptions {
@@ -24,6 +26,17 @@ export interface ServerOptions extends ExtractOptions {
    * the server that way; `serve.ts` refuses to start without `API_KEYS`.
    */
   auth?: AuthOptions;
+  /** Request and error logs. Defaults to a logger that drops everything. */
+  logger?: Logger;
+  /** Prometheus metrics served at `/metrics`. Defaults to a fresh registry without process metrics. */
+  metrics?: ExtractorMetrics;
+  /** When set, `GET /metrics` needs `Authorization: Bearer <metricsToken>`; otherwise it is open. */
+  metricsToken?: string;
+}
+
+/** Per-request facts filled in while handling, read by the request log. */
+interface RequestContext {
+  keyId?: string;
 }
 
 class HttpError extends Error {
@@ -79,9 +92,16 @@ function requireStore(store: InvoiceStore | undefined): InvoiceStore {
  *   response gains `stored: { created, receivedCount }`.
  * - `GET /invoices?issuer=<cnpj>&limit=&offset=` -> stored summaries, newest first
  * - `GET /invoices/<accessKey>` -> one stored invoice, 404 when unknown
+ * - `GET /metrics` -> Prometheus text format (Bearer `metricsToken` when configured)
+ *
+ * Every response carries `X-Request-Id` (the client's, when well formed, or a new UUID), and every
+ * request produces one log line with that id, the route pattern, status, duration and key id.
  */
 export function createExtractorServer(options: ServerOptions = {}): Server {
-  const { maxBodyBytes, store, auth, ...extractOptions } = options;
+  const { maxBodyBytes, store, auth, logger: baseLogger, metrics: givenMetrics, metricsToken, ...extractOptions } = options;
+  const logger = baseLogger ?? silentLogger;
+  const metrics = givenMetrics ?? new ExtractorMetrics();
+  const metricsAuth = metricsToken === undefined ? undefined : new ApiKeyAuth([metricsToken]);
   const limit = maxBodyBytes ?? 5 * 1024 * 1024;
   const apiKeys = auth ? new ApiKeyAuth(auth.apiKeys) : undefined;
   const limiter = auth
@@ -92,13 +112,14 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
    * Runs before the body is read: a request without a valid key, or over its limit, costs no
    * parsing and no database work.
    */
-  function guard(req: IncomingMessage, res: ServerResponse): void {
+  function guard(req: IncomingMessage, res: ServerResponse, ctx: RequestContext): void {
     if (!apiKeys || !limiter) return;
     const result = apiKeys.authenticate(req.headers);
     if (!result.ok) {
       res.setHeader('www-authenticate', 'Bearer');
       throw new HttpError(401, result.message, result.error);
     }
+    ctx.keyId = result.keyId;
     const decision = limiter.take(result.keyId);
     res.setHeader('ratelimit-limit', String(decision.limit));
     res.setHeader('ratelimit-remaining', String(decision.remaining));
@@ -113,7 +134,7 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
     }
   }
 
-  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function handle(req: IncomingMessage, res: ServerResponse, ctx: RequestContext): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = url.pathname;
 
@@ -127,8 +148,19 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
       }
     }
 
+    if (path === '/metrics' && req.method === 'GET') {
+      if (metricsAuth && !metricsAuth.authenticate(req.headers).ok) {
+        res.setHeader('www-authenticate', 'Bearer');
+        throw new HttpError(401, 'send the metrics token in "Authorization: Bearer <token>"', 'invalid_metrics_token');
+      }
+      const body = await metrics.render();
+      res.writeHead(200, { 'content-type': metrics.contentType, 'content-length': Buffer.byteLength(body) });
+      res.end(body);
+      return;
+    }
+
     if (path === '/extract') {
-      guard(req, res);
+      guard(req, res, ctx);
       if (req.method !== 'POST') {
         res.setHeader('allow', 'POST');
         throw new HttpError(405, 'use POST with the NF-e XML as the request body');
@@ -136,16 +168,30 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
       const xml = await readBody(req, limit);
       if (xml.trim().length === 0) throw new HttpError(400, 'empty body: send the NF-e XML as the request body');
       const validate = url.searchParams.get('validate') !== 'false';
-      const result = extract(xml, { ...extractOptions, validate });
+      let result;
+      try {
+        result = extract(xml, { ...extractOptions, validate });
+      } catch (error) {
+        if (error instanceof NfeParseError) metrics.recordParseError();
+        throw error;
+      }
+      metrics.recordExtraction(result);
       if (!store) return send(res, 200, result);
       // Saved before answering: a 200 means the invoice is in the database.
       // On 503 the client can safely resend, because saving is idempotent.
-      const stored = await store.save(result);
+      let stored;
+      try {
+        stored = await store.save(result);
+      } catch (error) {
+        if (error instanceof StoreUnavailableError) metrics.recordSave('unavailable');
+        throw error;
+      }
+      metrics.recordSave(stored.created ? 'created' : 'updated');
       return send(res, 200, { ...result, stored });
     }
 
     if (path === '/invoices' || path.startsWith('/invoices/')) {
-      guard(req, res);
+      guard(req, res, ctx);
       if (req.method !== 'GET') {
         res.setHeader('allow', 'GET');
         throw new HttpError(405, 'only GET is supported on /invoices');
@@ -169,15 +215,43 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
   }
 
   return createServer((req, res) => {
-    handle(req, res).catch((error: unknown) => {
+    const startedAt = process.hrtime.bigint();
+    const requestId = resolveRequestId(req.headers['x-request-id']);
+    res.setHeader('x-request-id', requestId);
+    const route = routePattern(new URL(req.url ?? '/', 'http://localhost').pathname);
+    const ctx: RequestContext = {};
+    const log = logger.child({ requestId });
+
+    // 'close' fires once the response is done, or when the client hung up first (aborted).
+    res.once('close', () => {
+      const seconds = Number(process.hrtime.bigint() - startedAt) / 1e9;
+      metrics.observeRequest(req.method, route, res.statusCode, seconds);
+      const fields = {
+        method: req.method,
+        route,
+        status: res.statusCode,
+        durationMs: Math.round(seconds * 1000 * 100) / 100,
+        ...(ctx.keyId ? { keyId: ctx.keyId } : {}),
+        ...(res.writableFinished ? {} : { aborted: true }),
+      };
+      if (res.statusCode >= 500) log.error('request', fields);
+      else log.info('request', fields);
+    });
+
+    handle(req, res, ctx).catch((error: unknown) => {
       if (error instanceof HttpError) {
         send(res, error.status, error.code ? { error: error.message, code: error.code } : { error: error.message });
       }
       else if (error instanceof NfeParseError) send(res, 422, { error: error.message, issues: error.issues });
       else if (error instanceof StoreUnavailableError) {
+        log.warn('database unavailable', { route, ...errorFields(error.cause ?? error) });
         res.setHeader('retry-after', '5');
         send(res, 503, { error: 'database unavailable, retry later (saving is idempotent by access key)' });
-      } else send(res, 500, { error: 'internal error' });
+      } else {
+        log.error('unhandled error', { route, ...errorFields(error) });
+        // The id lets a client report the failure and an operator find the matching log line.
+        send(res, 500, { error: 'internal error', requestId });
+      }
     });
   });
 }

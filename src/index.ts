@@ -28,3 +28,15 @@ export { createExtractorServer, type AuthOptions, type ServerOptions } from './s
 export { ApiKeyAuth, ApiKeyConfigError, MIN_API_KEY_LENGTH, apiKeyId, parseApiKeys, readBearerToken, type AuthResult } from './http/auth.js';
 export { FixedWindowRateLimiter, type RateLimitDecision, type RateLimitOptions } from './http/rate-limit.js';
 export * from './storage/index.js';
+export {
+  createJsonLogger,
+  errorFields,
+  parseLogLevel,
+  resolveRequestId,
+  silentLogger,
+  type JsonLoggerOptions,
+  type LogFields,
+  type LogLevel,
+  type Logger,
+} from './observability/logger.js';
+export { ExtractorMetrics, routePattern, type ExtractionOutcome, type SaveResult } from './observability/metrics.js';

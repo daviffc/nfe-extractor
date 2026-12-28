@@ -73,6 +73,11 @@ jobs:
           curl -sf -X POST -H 'content-type: application/xml' -H 'X-API-Key: ci-smoke-key-0123456789' \
             --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
             | grep -q '"valid":true'
+          # The request id is echoed back, and the request shows up in the metrics.
+          curl -sf -D - -o /dev/null -X POST -H 'X-API-Key: ci-smoke-key-0123456789' -H 'X-Request-Id: ci-smoke-1' \
+            --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract | grep -qi '^x-request-id: ci-smoke-1'
+          curl -sf http://localhost:3000/metrics | grep -q '^nfe_extractions_total{result="valid"} 2'
+          docker logs nfe | grep -q '"requestId":"ci-smoke-1"'
           docker rm -f nfe
       - name: Smoke test Docker Compose (API + PostgreSQL)
         env:
