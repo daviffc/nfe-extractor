@@ -60,3 +60,41 @@ migration tool, and the upsert with `xmax` is easier to read as SQL.
 
 **Revisit when:** there are several tables and schema changes over time; then a migration tool
 (for example `node-pg-migrate`) replaces `CREATE TABLE IF NOT EXISTS`.
+
+## API keys instead of user accounts or OAuth
+
+**Chosen:** a list of static API keys in `API_KEYS` (`src/http/auth.ts`). The server refuses to
+start without one. `/health` stays public so orchestrators can probe it.
+
+**Rejected:**
+- No authentication on the HTTP API. The CLI is the main path, but the server stores invoices with
+  CNPJs and amounts and is meant to be deployable; an open `/invoices` would list them to anyone.
+- User accounts, sessions or OAuth. The clients are scripts and agents, not people in a browser;
+  accounts would add a users table, password storage and login flows that nothing here needs.
+- Keys in plain text in memory, compared with `===`. Keys are hashed once at start and compared with
+  `timingSafeEqual` over the digests, so timing does not leak how much of a guess was right.
+
+**Cost:** every key has the same permissions, and revoking one means a restart with a new
+`API_KEYS`. **Revisit when:** different clients need different permissions (read-only keys for
+`/invoices`, for example) or keys must be revoked without a restart; then keys move to a table.
+
+## In-memory fixed-window rate limit, per key
+
+**Chosen:** `FixedWindowRateLimiter` (`src/http/rate-limit.ts`): one counter per API key id per
+minute, in a `Map`, written by hand (about 40 lines, no dependency). It runs after authentication,
+so only valid keys get a bucket and anonymous traffic cannot grow the map.
+
+**Rejected:**
+- Counting by IP. Behind a proxy or a NAT every client shares one IP, and an agent with a key may
+  call from many IPs; the key is what identifies the client.
+- A sliding window or token bucket. They smooth bursts at window edges (a client can send up to
+  2x the limit across the boundary of two fixed windows). For a limit whose job is to stop a
+  runaway script from flooding the database, that edge case does not matter.
+- Redis for a shared counter. It would add a service to run for a tool that usually runs as one
+  instance.
+
+**Cost:** with N instances the effective limit is N x `RATE_LIMIT_PER_MINUTE`, and a restart resets
+the counters. Unauthenticated requests are not limited here; a reverse proxy or the platform's
+firewall should cap them in a public deployment. **Revisit when:** the API runs on more than one
+instance behind a shared quota, or a paid plan needs exact limits; then move the counter to
+PostgreSQL or Redis.

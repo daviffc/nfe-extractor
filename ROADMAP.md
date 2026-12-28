@@ -36,8 +36,8 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 - [x] Docker Compose (API + Postgres) with a smoke test in CI that restarts the API and reads the invoice back
 
 ## Hardening (production-grade bar)
-- [ ] API key on `/extract` and `/invoices`, with access-denied tests
-- [ ] Rate limit per client
+- [x] API key on `/extract` and `/invoices`, with access-denied tests (server refuses to start without `API_KEYS`)
+- [x] Rate limit per API key (fixed window, `429` with `Retry-After`), checked before the body is read
 - [ ] Structured JSON logs with a request id
 - [ ] Prometheus metrics
 - [ ] Reproducible load measurement script with real results and a decision taken from it

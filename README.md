@@ -6,8 +6,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 > 🚧 **Work in progress.** The deterministic XML pipeline, validation rules, CLI, HTTP
-> endpoint, optional PostgreSQL persistence and the optional LLM path for scanned PDFs work
-> today. Hardening (API keys, rate limit, metrics) is next (see [roadmap](#roadmap)).
+> endpoint with API keys and rate limiting, optional PostgreSQL persistence and the optional LLM
+> path for scanned PDFs work today. Structured logs, metrics and a load measurement are next (see
+> [roadmap](#roadmap)).
 
 Extracts data from Brazilian electronic invoices (**NF-e, layout 4.00**) into a normalized
 JSON document validated with [Zod](https://zod.dev), then runs configurable consistency checks
@@ -43,9 +44,9 @@ npm ci && npm run build
 # CLI
 node dist/bin.js fixtures/04-sale-to-consumer-cpf.xml
 
-# HTTP API on :3000
-npm start
-curl -X POST -H 'content-type: application/xml' \
+# HTTP API on :3000 (API_KEYS is required: comma-separated, 16+ characters each)
+API_KEYS=my-local-key-0123456789 npm start
+curl -X POST -H 'X-API-Key: my-local-key-0123456789' -H 'content-type: application/xml' \
   --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract
 ```
 
@@ -53,15 +54,18 @@ With Docker (no database, nothing is stored):
 
 ```bash
 docker build -t nfe-extractor .
-docker run --rm -p 3000:3000 nfe-extractor
+docker run --rm -p 3000:3000 -e API_KEYS=my-local-key-0123456789 nfe-extractor
 ```
 
 With Docker Compose (API + PostgreSQL 16, every extracted invoice is saved):
 
 ```bash
 docker compose up --build
-curl -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract
-curl http://localhost:3000/invoices/42261111222333000181550010000010021100370740
+# Compose ships a local-only default key; set API_KEYS=... before `up` anywhere else.
+curl -H 'X-API-Key: local-dev-key-not-a-secret' -X POST \
+  --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract
+curl -H 'X-API-Key: local-dev-key-not-a-secret' \
+  http://localhost:3000/invoices/42261111222333000181550010000010021100370740
 ```
 
 ## Batch reports
@@ -342,9 +346,29 @@ Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error (incl
 | `GET` | `/invoices?issuer=<cnpj>&limit=20&offset=0` | Stored invoices, newest first, without the full documents (`limit` up to 100) |
 | `GET` | `/invoices/<accessKey>` | One stored invoice with the normalized document and the validation report |
 
-Errors: `400` empty body or bad parameter, `404` unknown access key, `413` body over 5 MiB,
-`422` document is not a valid NF-e 4.00 (with the list of issues and their paths), `501`
-`/invoices` without a database, `503` database unavailable (with `Retry-After`).
+Errors: `400` empty body or bad parameter, `401` missing or unknown API key, `404` unknown access
+key, `413` body over 5 MiB, `422` document is not a valid NF-e 4.00 (with the list of issues and
+their paths), `429` rate limit exceeded (with `Retry-After`), `501` `/invoices` without a database,
+`503` database unavailable (with `Retry-After`).
+
+### Authentication and rate limit
+
+Every route except `/health` needs an API key, sent as `Authorization: Bearer <key>` or
+`X-API-Key: <key>`. The server does not start without `API_KEYS`.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `API_KEYS` | required | Comma-separated keys, at least 16 characters each. Several keys allow rotation: add the new one, move clients, remove the old one |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Requests per minute per key; past it, `429` with `Retry-After` |
+
+- The key and the limit are checked **before the body is read**: a rejected request costs no
+  parsing and no database work. Error bodies carry a `code` (`missing_api_key`, `invalid_api_key`,
+  `rate_limited`) that a client or an agent can branch on.
+- Keys are kept only as SHA-256 digests and compared in constant time. Logs and rate-limit buckets
+  use a 12-character id derived from the digest, never the key.
+- Every authenticated answer has `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`.
+- The counter lives in memory, per instance. Reasons and limits in
+  [docs/decisions.md](docs/decisions.md).
 
 ### Persistence (optional)
 
@@ -384,6 +408,7 @@ src/
                        prompt, schema check with one retry
   cli.ts, bin.ts       nfe-extract command
   server.ts, serve.ts  HTTP interface
+  http/                API-key authentication and per-key rate limiter
   storage/             InvoiceStore port, PostgreSQL store (pg), in-memory store for tests
 fixtures/              20 fictitious NF-e XMLs with expected JSON
 scripts/               fixture generator (independent from src/)
@@ -419,7 +444,8 @@ environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `
 - [x] CLI, HTTP endpoint, Docker image and CI
 - [x] LLM extraction interface for scanned PDFs, validated with Zod and retried on failure (fake provider in CI)
 - [x] Optional PostgreSQL persistence and Docker Compose
-- [ ] Hardening: API keys, rate limit, structured logs, metrics, load measurement
+- [x] API keys and per-key rate limit on every route but `/health`
+- [ ] Hardening: structured logs, metrics, load measurement
 
 Full checklist in [ROADMAP.md](ROADMAP.md).
 
