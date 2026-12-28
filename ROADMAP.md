@@ -44,6 +44,6 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 Not applicable: OpenTelemetry tracing. The server is a single process whose only outbound call is
 PostgreSQL; the request id in the logs and the latency histogram per route answer "where did this
 request spend its time" without a tracing backend to run.
-- [ ] Reproducible load measurement script with real results and a decision taken from it
+- [x] Reproducible load measurement script with real results and a decision taken from it (`npm run bench`, [docs/benchmark.md](docs/benchmark.md): default body limit lowered from 5 MiB to 2 MiB)
 - [ ] Deployment config and instructions for a public demo
 - [ ] `docs/SYSTEM-DESIGN.pt-BR.md`

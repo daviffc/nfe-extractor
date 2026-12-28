@@ -24,7 +24,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "fixtures": "node scripts/generate-fixtures.ts"
+    "fixtures": "node scripts/generate-fixtures.ts",
+    "bench": "node --expose-gc scripts/bench-extract.ts"
   },
   "keywords": [
     "nfe",

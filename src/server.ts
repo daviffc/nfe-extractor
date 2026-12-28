@@ -17,7 +17,11 @@ export interface AuthOptions {
 }
 
 export interface ServerOptions extends ExtractOptions {
-  /** Maximum accepted request body, in bytes. Defaults to 5 MiB. */
+  /**
+   * Maximum accepted request body, in bytes. Defaults to 2 MiB: the largest legal NF-e (990 items)
+   * measured about 0.7 MiB, and parsing is synchronous, so a bigger body only blocks the process
+   * longer (see docs/benchmark.md).
+   */
   maxBodyBytes?: number;
   /** When set, every extracted invoice is saved and the `/invoices` routes are enabled. */
   store?: InvoiceStore;
@@ -48,6 +52,9 @@ class HttpError extends Error {
     super(message);
   }
 }
+
+/** Default request body limit: 2 MiB. */
+export const DEFAULT_MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 const ACCESS_KEY = /^\d{44}$/;
 const CNPJ = /^\d{14}$/;
@@ -102,7 +109,7 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
   const logger = baseLogger ?? silentLogger;
   const metrics = givenMetrics ?? new ExtractorMetrics();
   const metricsAuth = metricsToken === undefined ? undefined : new ApiKeyAuth([metricsToken]);
-  const limit = maxBodyBytes ?? 5 * 1024 * 1024;
+  const limit = maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const apiKeys = auth ? new ApiKeyAuth(auth.apiKeys) : undefined;
   const limiter = auth
     ? new FixedWindowRateLimiter({ limit: auth.rateLimitPerMinute ?? 60, ...(auth.now ? { now: auth.now } : {}) })

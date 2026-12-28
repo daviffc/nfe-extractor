@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createExtractorServer } from '../src/index.js';
+import { createExtractorServer, DEFAULT_MAX_BODY_BYTES } from '../src/index.js';
 
 const xml = readFileSync(new URL('../fixtures/02-sale-interstate.xml', import.meta.url), 'utf8');
 const server = createExtractorServer({ maxBodyBytes: 64 * 1024 });
@@ -56,5 +56,28 @@ describe('HTTP server', () => {
   it('returns 405 for the wrong method and 404 for unknown routes', async () => {
     expect((await fetch(`${baseUrl}/extract`)).status).toBe(405);
     expect((await fetch(`${baseUrl}/nope`)).status).toBe(404);
+  });
+});
+
+describe('HTTP server default body limit', () => {
+  const defaults = createExtractorServer();
+  let url = '';
+
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => defaults.listen(0, '127.0.0.1', resolve));
+    url = `http://127.0.0.1:${(defaults.address() as AddressInfo).port}/extract`;
+  });
+
+  afterAll(async () => {
+    await new Promise<void>((resolve, reject) => defaults.close((err) => (err ? reject(err) : resolve())));
+  });
+
+  it('is 2 MiB: one byte over is refused with 413, the limit itself is read and parsed', async () => {
+    expect(DEFAULT_MAX_BODY_BYTES).toBe(2 * 1024 * 1024);
+    const over = await fetch(url, { method: 'POST', body: 'x'.repeat(DEFAULT_MAX_BODY_BYTES + 1) });
+    expect(over.status).toBe(413);
+    // Not XML, so the parser rejects it: 422 proves the body got past the size check.
+    const atLimit = await fetch(url, { method: 'POST', body: 'x'.repeat(DEFAULT_MAX_BODY_BYTES) });
+    expect(atLimit.status).toBe(422);
   });
 });

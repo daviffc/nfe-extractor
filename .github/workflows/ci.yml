@@ -52,6 +52,8 @@ jobs:
           cat report/report.md >> "$GITHUB_STEP_SUMMARY"
           status=0; env -u GEMINI_API_KEY node dist/bin.js pdf README.md 2> /dev/null || status=$?
           test "$status" -eq 2
+      - name: Benchmark (short run, results in the job summary)
+        run: npm run bench -- --iterations 50 --http-requests 500
       - name: Server refuses to start without API keys
         run: |
           status=0; env -u API_KEYS -u DATABASE_URL node dist/serve.js 2> err.txt || status=$?

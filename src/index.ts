@@ -24,7 +24,7 @@ export {
   type TotalDimension,
   type TotalRow,
 } from './report.js';
-export { createExtractorServer, type AuthOptions, type ServerOptions } from './server.js';
+export { createExtractorServer, DEFAULT_MAX_BODY_BYTES, type AuthOptions, type ServerOptions } from './server.js';
 export { ApiKeyAuth, ApiKeyConfigError, MIN_API_KEY_LENGTH, apiKeyId, parseApiKeys, readBearerToken, type AuthResult } from './http/auth.js';
 export { FixedWindowRateLimiter, type RateLimitDecision, type RateLimitOptions } from './http/rate-limit.js';
 export * from './storage/index.js';
