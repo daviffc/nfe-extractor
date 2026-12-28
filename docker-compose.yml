@@ -1,4 +1,5 @@
-# API + PostgreSQL. `docker compose up --build`, then POST an XML to :3000/extract.
+# API + PostgreSQL. `docker compose up --build`, then POST an XML to :3000/extract
+# with `X-API-Key: local-dev-key-not-a-secret`.
 # Local development only: the password below is not a secret and must not be reused.
 services:
   db:
@@ -20,6 +21,10 @@ services:
     environment:
       DATABASE_URL: postgres://nfe:nfe-local-only@db:5432/nfe
       PORT: 3000
+      # Local default so `docker compose up` works with no setup. Override it (API_KEYS=... docker
+      # compose up) anywhere the port is reachable by others.
+      API_KEYS: ${API_KEYS:-local-dev-key-not-a-secret}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
     ports:
       - '3000:3000'
     healthcheck:

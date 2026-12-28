@@ -1,19 +1,36 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { NfeParseError } from './errors.js';
 import { extract, type ExtractOptions } from './extract.js';
+import { ApiKeyAuth } from './http/auth.js';
+import { FixedWindowRateLimiter } from './http/rate-limit.js';
 import { StoreUnavailableError, type InvoiceStore } from './storage/store.js';
+
+export interface AuthOptions {
+  /** Accepted API keys (several allow rotation). `/health` stays public; every other route needs one. */
+  apiKeys: readonly string[];
+  /** Requests per minute allowed for each API key. Defaults to 60. */
+  rateLimitPerMinute?: number;
+  /** Clock for the rate limiter, injectable for tests. */
+  now?: () => number;
+}
 
 export interface ServerOptions extends ExtractOptions {
   /** Maximum accepted request body, in bytes. Defaults to 5 MiB. */
   maxBodyBytes?: number;
   /** When set, every extracted invoice is saved and the `/invoices` routes are enabled. */
   store?: InvoiceStore;
+  /**
+   * API keys and rate limit. Without it every route is open: only tests and library users build
+   * the server that way; `serve.ts` refuses to start without `API_KEYS`.
+   */
+  auth?: AuthOptions;
 }
 
 class HttpError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -53,7 +70,8 @@ function requireStore(store: InvoiceStore | undefined): InvoiceStore {
 }
 
 /**
- * HTTP interface:
+ * HTTP interface (with `auth`, every route but `/health` needs an API key and is rate limited:
+ * 401 `missing_api_key` / `invalid_api_key`, 429 `rate_limited` with `Retry-After`):
  * - `GET /health` -> `{ "status": "ok" }` (and `"database": "up" | "down"` with a store; 503 when down)
  * - `POST /extract` with the XML as body -> `{ invoice, validation }`
  *   (`?validate=false` skips the rules). Parse errors return 422 with issues.
@@ -63,8 +81,37 @@ function requireStore(store: InvoiceStore | undefined): InvoiceStore {
  * - `GET /invoices/<accessKey>` -> one stored invoice, 404 when unknown
  */
 export function createExtractorServer(options: ServerOptions = {}): Server {
-  const { maxBodyBytes, store, ...extractOptions } = options;
+  const { maxBodyBytes, store, auth, ...extractOptions } = options;
   const limit = maxBodyBytes ?? 5 * 1024 * 1024;
+  const apiKeys = auth ? new ApiKeyAuth(auth.apiKeys) : undefined;
+  const limiter = auth
+    ? new FixedWindowRateLimiter({ limit: auth.rateLimitPerMinute ?? 60, ...(auth.now ? { now: auth.now } : {}) })
+    : undefined;
+
+  /**
+   * Runs before the body is read: a request without a valid key, or over its limit, costs no
+   * parsing and no database work.
+   */
+  function guard(req: IncomingMessage, res: ServerResponse): void {
+    if (!apiKeys || !limiter) return;
+    const result = apiKeys.authenticate(req.headers);
+    if (!result.ok) {
+      res.setHeader('www-authenticate', 'Bearer');
+      throw new HttpError(401, result.message, result.error);
+    }
+    const decision = limiter.take(result.keyId);
+    res.setHeader('ratelimit-limit', String(decision.limit));
+    res.setHeader('ratelimit-remaining', String(decision.remaining));
+    res.setHeader('ratelimit-reset', String(decision.resetSeconds));
+    if (!decision.allowed) {
+      res.setHeader('retry-after', String(decision.resetSeconds));
+      throw new HttpError(
+        429,
+        `rate limit of ${decision.limit} requests per minute exceeded, retry in ${decision.resetSeconds}s`,
+        'rate_limited',
+      );
+    }
+  }
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
@@ -81,6 +128,7 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
     }
 
     if (path === '/extract') {
+      guard(req, res);
       if (req.method !== 'POST') {
         res.setHeader('allow', 'POST');
         throw new HttpError(405, 'use POST with the NF-e XML as the request body');
@@ -97,6 +145,7 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
     }
 
     if (path === '/invoices' || path.startsWith('/invoices/')) {
+      guard(req, res);
       if (req.method !== 'GET') {
         res.setHeader('allow', 'GET');
         throw new HttpError(405, 'only GET is supported on /invoices');
@@ -121,7 +170,9 @@ export function createExtractorServer(options: ServerOptions = {}): Server {
 
   return createServer((req, res) => {
     handle(req, res).catch((error: unknown) => {
-      if (error instanceof HttpError) send(res, error.status, { error: error.message });
+      if (error instanceof HttpError) {
+        send(res, error.status, error.code ? { error: error.message, code: error.code } : { error: error.message });
+      }
       else if (error instanceof NfeParseError) send(res, 422, { error: error.message, issues: error.issues });
       else if (error instanceof StoreUnavailableError) {
         res.setHeader('retry-after', '5');

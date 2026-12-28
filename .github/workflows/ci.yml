@@ -52,6 +52,10 @@ jobs:
           cat report/report.md >> "$GITHUB_STEP_SUMMARY"
           status=0; env -u GEMINI_API_KEY node dist/bin.js pdf README.md 2> /dev/null || status=$?
           test "$status" -eq 2
+      - name: Server refuses to start without API keys
+        run: |
+          status=0; env -u API_KEYS -u DATABASE_URL node dist/serve.js 2> err.txt || status=$?
+          test "$status" -eq 1 && grep -q 'API_KEYS is required' err.txt
 
   docker:
     runs-on: ubuntu-latest
@@ -62,26 +66,30 @@ jobs:
         run: docker build -t nfe-extractor:ci .
       - name: Smoke test the HTTP endpoint (no database)
         run: |
-          docker run -d --name nfe -p 3000:3000 nfe-extractor:ci
+          docker run -d --name nfe -p 3000:3000 -e API_KEYS=ci-smoke-key-0123456789 nfe-extractor:ci
           for i in $(seq 1 20); do curl -sf http://localhost:3000/health && break; sleep 1; done
-          curl -sf -X POST -H 'content-type: application/xml' \
+          # No key: 401, and the body is not processed.
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract)" = 401
+          curl -sf -X POST -H 'content-type: application/xml' -H 'X-API-Key: ci-smoke-key-0123456789' \
             --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
             | grep -q '"valid":true'
           docker rm -f nfe
       - name: Smoke test Docker Compose (API + PostgreSQL)
+        env:
+          K: 'X-API-Key: local-dev-key-not-a-secret'
         run: |
           docker compose up -d --build --wait
           curl -sf http://localhost:3000/health | grep -q '"database":"up"'
-          curl -sf -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
+          curl -sf -H "$K" -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
             | grep -q '"created":true'
-          curl -sf -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
+          curl -sf -H "$K" -X POST --data-binary @fixtures/02-sale-interstate.xml http://localhost:3000/extract \
             | grep -q '"receivedCount":2'
           key=42261111222333000181550010000010021100370740
-          curl -sf "http://localhost:3000/invoices/$key" | grep -q "\"accessKey\":\"$key\""
+          curl -sf -H "$K" "http://localhost:3000/invoices/$key" | grep -q "\"accessKey\":\"$key\""
           # Restart the API: the invoice must still be there (it lives in PostgreSQL, not in memory).
           docker compose restart api
           for i in $(seq 1 20); do curl -sf http://localhost:3000/health > /dev/null && break; sleep 1; done
-          curl -sf "http://localhost:3000/invoices/$key" | grep -q '"receivedCount":2'
+          curl -sf -H "$K" "http://localhost:3000/invoices/$key" | grep -q '"receivedCount":2'
       - name: Compose logs on failure
         if: failure()
         run: docker compose logs
