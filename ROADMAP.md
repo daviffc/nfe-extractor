@@ -38,8 +38,12 @@ Progress tracker for `nfe-extractor`. Items are checked off as they land on `mai
 ## Hardening (production-grade bar)
 - [x] API key on `/extract` and `/invoices`, with access-denied tests (server refuses to start without `API_KEYS`)
 - [x] Rate limit per API key (fixed window, `429` with `Retry-After`), checked before the body is read
-- [ ] Structured JSON logs with a request id
-- [ ] Prometheus metrics
+- [x] Structured JSON logs with a request id (`X-Request-Id` echoed or generated, one line per request, stack and id on `500`)
+- [x] Prometheus metrics (`/metrics`, optional `METRICS_TOKEN`): request latency by route, extraction outcomes, rule issues, saves
+
+Not applicable: OpenTelemetry tracing. The server is a single process whose only outbound call is
+PostgreSQL; the request id in the logs and the latency histogram per route answer "where did this
+request spend its time" without a tracing backend to run.
 - [ ] Reproducible load measurement script with real results and a decision taken from it
 - [ ] Deployment config and instructions for a public demo
 - [ ] `docs/SYSTEM-DESIGN.pt-BR.md`

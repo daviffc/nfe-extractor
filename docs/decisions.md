@@ -98,3 +98,27 @@ the counters. Unauthenticated requests are not limited here; a reverse proxy or 
 firewall should cap them in a public deployment. **Revisit when:** the API runs on more than one
 instance behind a shared quota, or a paid plan needs exact limits; then move the counter to
 PostgreSQL or Redis.
+
+## Hand-written JSON logger, prom-client for metrics, no tracing
+
+**Chosen:** `src/observability/logger.ts`, about 40 lines that write one `JSON.stringify` per line
+to stdout, with child loggers that carry the request id. Metrics use `prom-client` in a registry
+owned by each server instance (`src/observability/metrics.ts`).
+
+**Rejected:**
+- pino. It is faster and has redaction and transports, but the server writes one line per request
+  and a few lifecycle events; the speed does not matter at that volume, and a short file is easier
+  to read and test than a dependency's options.
+- Writing the Prometheus text format by hand. Histograms (buckets, `_sum`, `_count`) and process
+  metrics are where hand-written code gets subtly wrong; `prom-client` is the standard Node.js
+  client and the same one used in rag-document-assistant.
+- prom-client's global registry. Two servers in one process (the tests start several) would share
+  counters; a registry per instance starts from zero each time.
+- OpenTelemetry tracing. One process, one outbound dependency: the request id and the per-route
+  latency histogram already locate slow requests, without a collector to run.
+- Logging request bodies or raw paths. Bodies hold CNPJs and amounts; raw paths contain access keys
+  and would also give unbounded metric labels. Logs carry the route pattern and the key id instead.
+
+**Cost:** no log redaction helper, so new log fields must be chosen with care; no traces across
+services. **Revisit when:** the server calls other services per request (the PDF path over HTTP,
+for example), which is when spans start paying for themselves.

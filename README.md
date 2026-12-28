@@ -31,6 +31,7 @@ and a missing or malformed tag is reported with its exact XML path.
 | Docker image, GitHub Actions (lint, typecheck, test, build, image smoke test) | ✅ |
 | Optional LLM extraction for scanned PDFs (Gemini), held to the same schema and rules, fake provider in CI | ✅ |
 | Optional PostgreSQL persistence (idempotent by access key), Docker Compose with API + database | ✅ |
+| API keys and per-key rate limit; JSON request logs with a request id; Prometheus metrics | ✅ |
 
 ## Quick start
 
@@ -345,6 +346,7 @@ Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error (incl
 | `POST` | `/extract` | XML in the body, returns `{ invoice, validation }`. `?validate=false` skips the rules. With a database, also `stored: { created, receivedCount }` |
 | `GET` | `/invoices?issuer=<cnpj>&limit=20&offset=0` | Stored invoices, newest first, without the full documents (`limit` up to 100) |
 | `GET` | `/invoices/<accessKey>` | One stored invoice with the normalized document and the validation report |
+| `GET` | `/metrics` | Prometheus metrics (open, or `Authorization: Bearer <METRICS_TOKEN>` when set) |
 
 Errors: `400` empty body or bad parameter, `401` missing or unknown API key, `404` unknown access
 key, `413` body over 5 MiB, `422` document is not a valid NF-e 4.00 (with the list of issues and
@@ -369,6 +371,35 @@ Every route except `/health` needs an API key, sent as `Authorization: Bearer <k
 - Every authenticated answer has `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`.
 - The counter lives in memory, per instance. Reasons and limits in
   [docs/decisions.md](docs/decisions.md).
+
+### Logs and metrics
+
+Every response carries an `X-Request-Id` header: the client's own value when it is short and safe
+(letters, digits, `.`, `_`, `-`, up to 64 characters), otherwise a new UUID. The server writes one
+JSON line per request on stdout with that id:
+
+```json
+{"requestId":"35d483c2-fa73-451b-9b2d-0d07dcf74324","method":"POST","route":"/extract","status":200,"durationMs":22.12,"keyId":"3a9f17e50903","time":"2026-12-28T16:34:58.830Z","level":"info","msg":"request"}
+```
+
+- `route` is the pattern (`/invoices/:accessKey`), never the raw path; `keyId` is the non-secret id
+  of the API key, never the key. Request bodies (CNPJs, amounts) are not logged.
+- An unexpected error answers `500` with `{"error":"internal error","requestId":"..."}` and logs the
+  stack under the same id, so a client report leads straight to the log line. A database outage
+  logs a `warn` line with the driver's error.
+- `GET /metrics` serves, besides Node.js process metrics (memory, CPU, event-loop lag, GC):
+
+| Metric | Labels | Meaning |
+| --- | --- | --- |
+| `http_request_duration_seconds` | `method`, `route`, `status_code` | Latency histogram per route |
+| `nfe_extractions_total` | `result` = `valid`, `invalid`, `unvalidated`, `parse_error` | Documents posted to `/extract` |
+| `nfe_validation_issues_total` | `rule`, `severity` | Which rules fail most |
+| `nfe_store_saves_total` | `result` = `created`, `updated`, `unavailable` | New invoices, resends, and saves lost to a database outage |
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `METRICS_TOKEN` | unset | When set (16+ characters), `/metrics` needs `Authorization: Bearer <token>`. Unset, `/metrics` is open: expose the port only on a private network |
 
 ### Persistence (optional)
 
@@ -409,6 +440,7 @@ src/
   cli.ts, bin.ts       nfe-extract command
   server.ts, serve.ts  HTTP interface
   http/                API-key authentication and per-key rate limiter
+  observability/       JSON logger, request id, Prometheus metrics
   storage/             InvoiceStore port, PostgreSQL store (pg), in-memory store for tests
 fixtures/              20 fictitious NF-e XMLs with expected JSON
 scripts/               fixture generator (independent from src/)
@@ -445,7 +477,8 @@ environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `
 - [x] LLM extraction interface for scanned PDFs, validated with Zod and retried on failure (fake provider in CI)
 - [x] Optional PostgreSQL persistence and Docker Compose
 - [x] API keys and per-key rate limit on every route but `/health`
-- [ ] Hardening: structured logs, metrics, load measurement
+- [x] Structured JSON logs with a request id, Prometheus metrics
+- [ ] Load measurement and demo deployment
 
 Full checklist in [ROADMAP.md](ROADMAP.md).
 
