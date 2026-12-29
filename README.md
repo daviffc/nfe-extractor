@@ -349,7 +349,7 @@ Exit codes: `0` all valid, `1` parse or validation errors, `2` usage error (incl
 | `GET` | `/metrics` | Prometheus metrics (open, or `Authorization: Bearer <METRICS_TOKEN>` when set) |
 
 Errors: `400` empty body or bad parameter, `401` missing or unknown API key, `404` unknown access
-key, `413` body over 5 MiB, `422` document is not a valid NF-e 4.00 (with the list of issues and
+key, `413` body over 2 MiB, `422` document is not a valid NF-e 4.00 (with the list of issues and
 their paths), `429` rate limit exceeded (with `Retry-After`), `501` `/invoices` without a database,
 `503` database unavailable (with `Retry-After`).
 
@@ -443,7 +443,7 @@ src/
   observability/       JSON logger, request id, Prometheus metrics
   storage/             InvoiceStore port, PostgreSQL store (pg), in-memory store for tests
 fixtures/              20 fictitious NF-e XMLs with expected JSON
-scripts/               fixture generator (independent from src/)
+scripts/               fixture generator (independent from src/) and benchmark
 test/                  Vitest suites
 ```
 
@@ -456,7 +456,12 @@ npm run typecheck
 npm test           # PostgreSQL tests run too when DATABASE_URL is set (always in CI)
 npm run build
 npm run fixtures   # regenerate fixtures/
+npm run bench      # after build: extract() by size, HTTP throughput, folder report
 ```
+
+The last benchmark and the decision taken from it are in [docs/benchmark.md](docs/benchmark.md):
+a 990-item invoice (the legal maximum) parses in about 90 ms on a 2-vCPU machine, small invoices
+reach about 1,000 req/s over HTTP, and the default body limit is 2 MiB because of it.
 
 `DATABASE_URL=postgres://user:pass@localhost:5432/db npm test` runs the same store contract
 against the in-memory store and a real PostgreSQL (the tests drop and recreate `nfe_invoices`,

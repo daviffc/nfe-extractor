@@ -122,3 +122,20 @@ owned by each server instance (`src/observability/metrics.ts`).
 **Cost:** no log redaction helper, so new log fields must be chosen with care; no traces across
 services. **Revisit when:** the server calls other services per request (the PDF path over HTTP,
 for example), which is when spans start paying for themselves.
+
+## 2 MiB request body limit, parsing on the main thread
+
+**Chosen:** `POST /extract` refuses bodies over 2 MiB (`DEFAULT_MAX_BODY_BYTES`, was 5 MiB) and
+parses on the event loop. The numbers are in [benchmark.md](benchmark.md): a 990-item invoice (the
+legal maximum) measured 705.6 KiB and 89 ms; time grows linearly with size.
+
+**Rejected:**
+- Keeping 5 MiB: it only admits bodies that cannot be real invoices, each one blocking the process
+  for longer.
+- `worker_threads` or a parsing queue: lets small requests through during a large parse, but adds a
+  pool to size and monitor for a case real traffic rarely hits. A second container gives the same
+  isolation with no code.
+
+**Revisit when:** measured traffic has many large invoices, or the p95 of small requests misses a
+target because of them.
+
