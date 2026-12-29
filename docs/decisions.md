@@ -139,3 +139,18 @@ legal maximum) measured 705.6 KiB and 89 ms; time grows linearly with size.
 **Revisit when:** measured traffic has many large invoices, or the p95 of small requests misses a
 target because of them.
 
+
+## Public demo without a database, on Render
+
+**Chosen:** the Blueprint (`render.yaml`) deploys only the API container, with generated
+`API_KEYS` and `METRICS_TOKEN` and a rate limit of 30 per minute. Persistence is one environment
+variable away (`DATABASE_URL`). Steps in [deploy.md](deploy.md).
+
+**Rejected:**
+- Blueprint with a managed PostgreSQL: the main path (extract and validate) does not use it, and a
+  demo database fills with whatever visitors post and has to be maintained and cleaned.
+- A platform-specific config for several providers (Fly.io, Railway): the image runs anywhere with
+  environment variables; one tested Blueprint plus the generic list in deploy.md covers the rest.
+
+**Revisit when:** the demo needs to show `/invoices`, or traffic needs more than one instance (the
+rate limit counter is per instance).

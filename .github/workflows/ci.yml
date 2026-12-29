@@ -81,6 +81,20 @@ jobs:
           curl -sf http://localhost:3000/metrics | grep -q '^nfe_extractions_total{result="valid"} 2'
           docker logs nfe | grep -q '"requestId":"ci-smoke-1"'
           docker rm -f nfe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deployment smoke script against the image, configured like the Render demo
+        env:
+          API_KEY: ci-demo-key-0123456789abcdef
+          METRICS_TOKEN: ci-demo-metrics-0123456789abcdef
+          BASE_URL: http://localhost:3001
+        run: |
+          docker run -d --name nfe-demo -p 3001:3000 -e API_KEYS="$API_KEY" -e METRICS_TOKEN="$METRICS_TOKEN" \
+            -e RATE_LIMIT_PER_MINUTE=30 nfe-extractor:ci
+          for i in $(seq 1 20); do curl -sf "$BASE_URL/health" && break; sleep 1; done
+          node scripts/smoke.ts
+          docker rm -f nfe-demo
       - name: Smoke test Docker Compose (API + PostgreSQL)
         env:
           K: 'X-API-Key: local-dev-key-not-a-secret'
