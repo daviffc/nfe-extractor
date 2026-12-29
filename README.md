@@ -32,6 +32,7 @@ and a missing or malformed tag is reported with its exact XML path.
 | Optional LLM extraction for scanned PDFs (Gemini), held to the same schema and rules, fake provider in CI | ✅ |
 | Optional PostgreSQL persistence (idempotent by access key), Docker Compose with API + database | ✅ |
 | API keys and per-key rate limit; JSON request logs with a request id; Prometheus metrics | ✅ |
+| Render Blueprint for a public demo and a smoke script for any running server ([docs/deploy.md](docs/deploy.md)) | ✅ |
 
 ## Quick start
 
@@ -68,6 +69,9 @@ curl -H 'X-API-Key: local-dev-key-not-a-secret' -X POST \
 curl -H 'X-API-Key: local-dev-key-not-a-secret' \
   http://localhost:3000/invoices/42261111222333000181550010000010021100370740
 ```
+
+Check any running server (local, Docker or a deployment) with `node scripts/smoke.ts`
+(`BASE_URL`, `API_KEY`, optional `METRICS_TOKEN`). Deploying a public demo: [docs/deploy.md](docs/deploy.md).
 
 ## Batch reports
 
@@ -443,7 +447,7 @@ src/
   observability/       JSON logger, request id, Prometheus metrics
   storage/             InvoiceStore port, PostgreSQL store (pg), in-memory store for tests
 fixtures/              20 fictitious NF-e XMLs with expected JSON
-scripts/               fixture generator (independent from src/) and benchmark
+scripts/               fixture generator (independent from src/), benchmark and smoke test
 test/                  Vitest suites
 ```
 
@@ -483,7 +487,7 @@ environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `
 - [x] Optional PostgreSQL persistence and Docker Compose
 - [x] API keys and per-key rate limit on every route but `/health`
 - [x] Structured JSON logs with a request id, Prometheus metrics
-- [ ] Load measurement and demo deployment
+- [x] Load measurement ([docs/benchmark.md](docs/benchmark.md)) and demo deployment config ([docs/deploy.md](docs/deploy.md))
 
 Full checklist in [ROADMAP.md](ROADMAP.md).
 

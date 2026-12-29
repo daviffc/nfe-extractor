@@ -1,0 +1,24 @@
+# Render Blueprint for a public demo of the HTTP API, built from the Dockerfile.
+# Create it from the Render dashboard: New > Blueprint > pick this repository. See docs/deploy.md.
+#
+# No database on purpose: extraction and validation need none, and persistence stays optional.
+# Add DATABASE_URL in the dashboard to turn on /invoices (see docs/deploy.md, "With PostgreSQL").
+services:
+  - type: web
+    name: nfe-extractor
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      # Random values created on the first deploy; read them in the service's Environment tab.
+      - key: API_KEYS
+        generateValue: true
+      # The demo has a public URL, so /metrics needs its own token.
+      - key: METRICS_TOKEN
+        generateValue: true
+      # Lower than the default 60: a demo key may end up in a shared link.
+      - key: RATE_LIMIT_PER_MINUTE
+        value: '30'
+      - key: LOG_LEVEL
+        value: info
