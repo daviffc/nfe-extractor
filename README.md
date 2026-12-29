@@ -5,11 +5,6 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-> 🚧 **Work in progress.** The deterministic XML pipeline, validation rules, CLI, HTTP
-> endpoint with API keys and rate limiting, optional PostgreSQL persistence and the optional LLM
-> path for scanned PDFs work today. Structured logs, metrics and a load measurement are next (see
-> [roadmap](#roadmap)).
-
 Extracts data from Brazilian electronic invoices (**NF-e, layout 4.00**) into a normalized
 JSON document validated with [Zod](https://zod.dev), then runs configurable consistency checks
 on it: CNPJ/CPF check digits, access key, item sums vs. declared totals, the invoice total
@@ -488,6 +483,7 @@ environment, marked "DADOS FICTICIOS"). Real invoices must never be committed; `
 - [x] API keys and per-key rate limit on every route but `/health`
 - [x] Structured JSON logs with a request id, Prometheus metrics
 - [x] Load measurement ([docs/benchmark.md](docs/benchmark.md)) and demo deployment config ([docs/deploy.md](docs/deploy.md))
+- [x] System design summary in Portuguese ([docs/SYSTEM-DESIGN.pt-BR.md](docs/SYSTEM-DESIGN.pt-BR.md))
 
 Full checklist in [ROADMAP.md](ROADMAP.md).
 
